@@ -2,9 +2,9 @@ import { registerUser, loginUser } from '../services/user.service'; // 1. Import
 import { Request, Response } from 'express';
 
 export const register = async (req: Request, res: Response) => {
-  const { email, user_name, password_raw } = req.body;
+  const { email, user_name, password } = req.body;
   try {
-    await registerUser(email, user_name, password_raw);
+    await registerUser(email, user_name, password);
     return res.status(201).json({ message: 'Usuario registrado con éxito' });
   } catch (error: any) {
     console.error('Error en user.controller:', error);
@@ -14,11 +14,11 @@ export const register = async (req: Request, res: Response) => {
 
 // 2. Nuevo controlador para el Inicio de Sesión
 export const login = async (req: Request, res: Response) => {
-  const { email, password_raw } = req.body;
+  const { email, password } = req.body;
 
   try {
     // Delegamos la validación pesada al Service
-    const result = await loginUser(email, password_raw);
+    const result = await loginUser(email, password);
 
     // Éxito: Respondemos con 200 OK y le entregamos el token al cliente
     return res.status(200).json(result);
