@@ -34,3 +34,12 @@ export const login = async (req: Request, res: Response) => {
     return res.status(500).json({ error: 'Hubo un problema al procesar el ingreso' });
   }
 };
+ export const getProfile=async (req:Request,res:Response)=>{
+  try{
+  const user= (req as any).user;
+  return(res.status(200).json({message: 'Perfil del usuario obtenido', user}));
+  } 
+  catch{
+   return(res.status(500).json({error:'Hubo un problema al obtener el perfil'}))
+   };
+ };
