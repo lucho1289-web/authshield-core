@@ -54,11 +54,31 @@ CREATE TABLE IF NOT EXISTS "refresh_tokens" (
 INSERT INTO "roles" ("name", "description") 
 VALUES 
   ('user', 'Usuario estándar de la plataforma'),
-  ('admin', 'Administrador con acceso total')
+  ('admin', 'Administrador con acceso total'),
+  ('barber','Barbero')
 ON CONFLICT ("name") DO NOTHING;
 
 `;
 
+-- 7. Tabla de Servicios de la Barbería
+CREATE TABLE IF NOT EXISTS "services" (
+  "intern_id" SERIAL PRIMARY KEY,
+  "name" VARCHAR(100) NOT NULL,
+  "description" VARCHAR(255),
+  "duration_minutes" INTEGER NOT NULL,
+  "price" NUMERIC(10, 2) NOT NULL,
+  "is_active" BOOLEAN NOT NULL DEFAULT true,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 8. Tabla Pivot: Barberos y sus Servicios
+CREATE TABLE IF NOT EXISTS "barber_services" (
+  "barber_id" INTEGER NOT NULL,
+  "service_id" INTEGER NOT NULL,
+  PRIMARY KEY ("barber_id", "service_id"),
+  CONSTRAINT fk_bs_barber FOREIGN KEY ("barber_id") REFERENCES "users" ("intern_id") ON DELETE CASCADE,
+  CONSTRAINT fk_bs_service FOREIGN KEY ("service_id") REFERENCES "services" ("intern_id") ON DELETE CASCADE
+);
 async function runInit() {
   try {
     console.log('⏳ Creando tablas en la base de datos...');

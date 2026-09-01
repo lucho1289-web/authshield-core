@@ -47,3 +47,24 @@ export const deleteService= async (id:number):Promise<Service | null>=>
         const result= await pool.query(query,[false,id]);
 	return(result.rows[0]||null);
  }
+
+export const searchService=async(name:string):Promise <Service | null>=>
+{
+	const query= 'SELECT * FROM services WHERE name=$1 ';
+	const result =await pool.query(query,[name]);
+	return(result.rows[0]||null);
+}
+
+export const reactivateService=async(id:number):Promise<Service|null>=>
+{
+	const query='UPDATE services SET is_active=$1 WHERE id=$2 RETURNING *';
+	const result=await pool.query(query,[true,id]);
+	return(result.rows[0]||null);
+}
+
+export const getInactiveServices=async():Promise<Service[]>=>
+{
+	const query='SELECT * FROM services WHERE is_active=false';
+	const result= await pool.query(query);
+	return(result.rows);
+}

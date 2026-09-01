@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-
+import {env} from '../config/env'
 export const authenticateToken = (req: Request, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
 
@@ -14,7 +14,7 @@ export const authenticateToken = (req: Request, res: Response, next: NextFunctio
 
   try {
     // 3. Validamos la firma
-    const verif = jwt.verify(token, process.env.JWT_SECRET || 'clave_secreta_de_emergencia');
+    const verif = jwt.verify(token, env.JWT_SECRET);
     
     // 4. Guardamos los datos del usuario en req para que los use el controlador
     (req as any).user = verif;
