@@ -51,19 +51,16 @@ CREATE TABLE IF NOT EXISTS "refresh_tokens" (
 );
 
 -- 6. Carga inicial de datos esenciales (Sembrado)
-INSERT INTO "roles" ("name", "description") 
+INSERT INTO "roles" ("name", "description","intern_id") 
 VALUES 
-  ('user', 'Usuario estándar de la plataforma'),
-  ('admin', 'Administrador con acceso total'),
-  ('barber','Barbero')
+  ('user', 'Usuario estándar de la plataforma',1),
+  ('admin', 'Administrador con acceso total',2)
 ON CONFLICT ("name") DO NOTHING;
-
-`;
-
+SELECT setval(pg_get_serial_sequence('roles', 'intern_id'),(SELECT MAX("intern_id") FROM "roles") );
 -- 7. Tabla de Servicios de la Barbería
 CREATE TABLE IF NOT EXISTS "services" (
-  "intern_id" SERIAL PRIMARY KEY,
-  "name" VARCHAR(100) NOT NULL,
+  "id" SERIAL PRIMARY KEY,
+  "name" VARCHAR(50) UNIQUE NOT NULL,
   "description" VARCHAR(255),
   "duration_minutes" INTEGER NOT NULL,
   "price" NUMERIC(10, 2) NOT NULL,
@@ -77,8 +74,13 @@ CREATE TABLE IF NOT EXISTS "barber_services" (
   "service_id" INTEGER NOT NULL,
   PRIMARY KEY ("barber_id", "service_id"),
   CONSTRAINT fk_bs_barber FOREIGN KEY ("barber_id") REFERENCES "users" ("intern_id") ON DELETE CASCADE,
-  CONSTRAINT fk_bs_service FOREIGN KEY ("service_id") REFERENCES "services" ("intern_id") ON DELETE CASCADE
+  CONSTRAINT fk_bs_service FOREIGN KEY ("service_id") REFERENCES "services" ("id") ON DELETE CASCADE
 );
+
+`
+;
+
+
 async function runInit() {
   try {
     console.log('⏳ Creando tablas en la base de datos...');
