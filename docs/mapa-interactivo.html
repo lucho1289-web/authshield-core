@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>authshield-core — Mapa interactivo</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#667085;--line:#e4e7ec;--acc:#2f5bea;--code:#f1f3f6;
+--once-f:#F1EFE8;--once-s:#888780;--each-f:#E1F5EE;--each-s:#0F6E56;--mix-f:#EEEDFE;--mix-s:#534AB7;--err-f:#FAECE7;--err-s:#993C1D;--ext-f:#fff;--ext-s:#98a2b3;--nt:#2c2c2a}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#171b21;--tx:#e8eaed;--mut:#98a2b3;--line:#262c35;--acc:#7c9cff;--code:#0f1216;
+--once-f:#2C2C2A;--once-s:#B4B2A9;--each-f:#04342C;--each-s:#5DCAA5;--mix-f:#26215C;--mix-s:#AFA9EC;--err-f:#4A1B0C;--err-s:#F0997B;--ext-f:#171b21;--ext-s:#667085;--nt:#e8eaed}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,Segoe UI,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 18px 60px}
+h1{margin:0;font-size:24px}.sub{color:var(--mut);margin:4px 0 16px}
+#tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 14px;cursor:pointer}
+button:hover{border-color:var(--acc)}button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,.node:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.stage{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+svg{display:block;width:100%;height:auto}
+.node{cursor:pointer;transition:opacity .3s}.node rect{stroke-width:1;transition:stroke-width .2s}
+.node .nm{font-size:14px;font-weight:600;fill:var(--nt)}.node .bd{font-size:12px;fill:var(--nt);opacity:.8}
+.node.dim{opacity:.3}.node.active rect{stroke-width:3.5}.node.visited rect{stroke-width:2}.node.sel rect{stroke-dasharray:6 3}
+.k-once rect{fill:var(--once-f);stroke:var(--once-s)}.k-each rect{fill:var(--each-f);stroke:var(--each-s)}
+.k-mix rect{fill:var(--mix-f);stroke:var(--mix-s)}.k-err rect{fill:var(--err-f);stroke:var(--err-s)}
+.k-ext rect{fill:var(--ext-f);stroke:var(--ext-s)}.k-manual rect{fill:var(--once-f);stroke:var(--once-s);stroke-dasharray:5 4}
+.zone{fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:5 4}.zl{font-size:12px;fill:var(--mut)}
+.edge{stroke:var(--mut);stroke-width:1.2;opacity:.5;fill:none}.trail{stroke:var(--acc);stroke-width:2.5;opacity:.75;fill:none;stroke-linecap:round}
+#pkt{fill:var(--acc);stroke:#fff;stroke-width:2}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--acc);border-radius:10px;padding:8px 11px;max-width:260px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transition:opacity .12s;z-index:5}
+.tip.show{opacity:1}.tip b{display:block;margin-bottom:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut);margin:10px 4px 2px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px;border:1.5px solid}
+.panel{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ctl .cnt{color:var(--mut);font-size:13px;margin-left:auto}
+#dots{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+#dots button{width:14px;height:14px;padding:0;border-radius:50%}#dots button.done{background:var(--acc);border-color:var(--acc);opacity:.45}#dots button.now{background:var(--acc);border-color:var(--acc);opacity:1;transform:scale(1.25)}
+.tag{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:99px;border:1px solid;margin-bottom:6px}
+.t-once{color:var(--once-s);border-color:var(--once-s)}.t-each{color:var(--each-s);border-color:var(--each-s)}.t-err{color:var(--err-s);border-color:var(--err-s)}.t-mix{color:var(--mix-s);border-color:var(--mix-s)}
+#stitle{margin:0 0 6px;font-size:18px}#sbody{margin:0}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow:auto;font:12.5px/1.5 ui-monospace,Consolas,monospace;margin:10px 0 0;white-space:pre-wrap}
+code{background:var(--code);padding:1px 5px;border-radius:5px;font:12.5px ui-monospace,Consolas,monospace}
+.not{margin-top:10px;padding:8px 11px;border-left:3px solid var(--err-s);background:var(--code);font-size:13.5px;border-radius:0 8px 8px 0}
+#info h3{margin:0 0 6px;font-size:16px}#info p{margin:6px 0}#info ul{margin:6px 0;padding-left:20px}
+.hint{color:var(--mut);font-size:13.5px;margin:0}
+h2{font-size:19px;margin:30px 0 4px}details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 16px}
+summary{cursor:pointer;padding:11px 0;font-weight:600}details[open] summary{border-bottom:1px solid var(--line);margin-bottom:8px}details p,details ul{margin:6px 0 12px}
+</style></head><body><div class="wrap">
+<h1>authshield-core — mapa interactivo</h1>
+<p class="sub">Elegí un escenario y avanzá con ▶ (o las flechas del teclado). Pasá el mouse por una caja para ver un resumen; hacé clic para ver el detalle y las dudas que responde.</p>
+<div id="tabs"></div>
+<div class="layout">
+  <div class="stage"><svg id="map" viewBox="0 0 560 700" role="img" aria-label="Mapa del recorrido de una request"></svg><div id="tip" class="tip"></div>
+    <div class="legend"><span><i style="background:var(--once-f);border-color:var(--once-s)"></i>una sola vez</span><span><i style="background:var(--mix-f);border-color:var(--mix-s)"></i>se arma una vez, se usa siempre</span><span><i style="background:var(--each-f);border-color:var(--each-s)"></i>cada request</span><span><i style="background:var(--err-f);border-color:var(--err-s)"></i>solo si hay error</span><span><i style="border-style:dashed;border-color:var(--once-s)"></i>a mano</span><span style="opacity:.6">atenuada = no participa en este escenario</span></div></div>
+  <div class="panel">
+    <div class="card"><div class="ctl"><button id="prev" aria-label="Paso anterior">◀</button><button id="next" aria-label="Paso siguiente">▶</button><button id="play">Reproducir</button><button id="reset">Reiniciar</button><span class="cnt" id="cnt"></span></div><div id="dots"></div></div>
+    <div class="card" id="step"><span class="tag" id="stag"></span><h3 id="stitle"></h3><p id="sbody"></p><pre id="scode" hidden></pre><div class="not" id="snot" hidden></div></div>
+    <div class="card" id="info"><p class="hint">Hacé clic en cualquier caja del mapa para ver qué es, cuándo se ejecuta y qué dudas responde.</p></div>
+  </div>
+</div>
+<h2>Otras dudas</h2><p class="sub" style="margin-top:0">Las que no entran en el esquema.</p>
+<div id="doubts"></div>
+</div>
+<script>
+const N = {
+ env:{x:30,y:36,w:140,h:52,k:'once',nm:'env.ts',bd:'se ejecuta 1 vez',short:'Lee el .env, lo valida con zod y exporta <code>env</code>.',
+  long:'<h3>env.ts <small>(src/config)</small></h3><p>Lee el archivo <code>.env</code> y valida que estén todas las variables obligatorias. Corre <b>una sola vez</b>, al arrancar.</p><p><b>¿Qué es <code>process.env</code>?</b> Un objeto que tiene las variables de entorno del programa; todos los valores son texto. <code>dotenv.config()</code> copia ahí las líneas de tu <code>.env</code>. No "procesa" las contraseñas: solo las guarda. Después zod las valida y les da tipo.</p><p>Si falta <code>DB_USER</code>, <code>DB_PASSWORD</code>, <code>DB_NAME</code> o <code>JWT_SECRET</code> (10+ caracteres), el programa se corta con <code>process.exit(1)</code>.</p>'},
+ db:{x:185,y:36,w:170,h:52,k:'mix',nm:'database.ts',bd:'1 vez, y se usa siempre',short:'Crea el pool de conexiones a PostgreSQL y lo exporta.',
+  long:'<h3>database.ts <small>(src/config)</small></h3><p>Se encarga <b>solo</b> de la conexión: crea el <code>pool</code> y lo exporta. No hace consultas; esas las hacen los repositories.</p><p><b>¿Para qué es el driver <code>pg</code>?</b> Sí, para comunicarte con la base. PostgreSQL habla su propio protocolo de red; <code>pg</code> traduce tu <code>pool.query(sql, [valores])</code> a ese protocolo y te devuelve las filas como objetos JS.</p><p>El <b>pool</b> es un grupo de conexiones reutilizables: se crea una vez al arrancar, pero las conexiones reales se abren recién en la primera consulta y se reciclan en cada request.</p>'},
+ init:{x:370,y:36,w:170,h:52,k:'manual',nm:'init-db.ts',bd:'a mano, una sola vez',short:'Script para crear las tablas. No es parte de las requests.',
+  long:'<h3>init-db.ts <small>(src)</small></h3><p><b>No forma parte de lo que recorre una request ni arranca con el servidor.</b> Es un script aparte que corrés vos a mano para crear las tablas y sembrar los roles.</p><p>Hoy está roto (la plantilla SQL se corta antes de <code>services</code>) y no coincide con la base real. Está en el roadmap, etapa 1.</p>'},
+ client:{x:30,y:140,w:300,h:48,k:'ext',nm:'Cliente',bd:'api.http o el frontend',short:'Quien manda la request: método + URL + body.',
+  long:'<h3>Cliente</h3><p>Tu <code>api.http</code> (extensión REST Client) o, más adelante, un frontend. Manda un <b>método</b> (GET, POST…), una <b>URL</b>, opcionalmente <b>headers</b> (como <code>Authorization</code>) y un <b>body</b> JSON.</p><p><b>¿Qué es "POST /register"?</b> Solo eso: método + URL. No es una función; es la forma de nombrar la request.</p>'},
+ app:{x:30,y:210,w:300,h:48,k:'mix',nm:'app.ts',bd:'se arma 1 vez · atiende siempre',short:'Crea la app de Express, monta las rutas y escucha el puerto.',
+  long:'<h3>app.ts <small>(src)</small></h3><p><b>¿Qué es crear la "app"?</b> <code>const app = express()</code> crea el objeto que guarda la lista de middlewares y rutas y que puede escuchar un puerto. Es una tabla de "qué hacer con cada request" que vas llenando.</p><p><b>¿Pasa una sola vez o siempre?</b> Las dos cosas, en momentos distintos:</p><ul><li><b>Al arrancar (1 vez):</b> <code>app.use(...)</code> registra middlewares y rutas, y <code>app.listen</code> abre el puerto.</li><li><b>En cada request:</b> Express consulta esa tabla. <code>express.json()</code> corre en <b>todas</b> las requests y convierte el JSON del body en <code>req.body</code>.</li></ul>'},
+ routes:{x:30,y:280,w:300,h:48,k:'mix',nm:'routes/',bd:'se define 1 vez · se consulta siempre',short:'Asocia método + URL con una cadena de middlewares y un controller.',
+  long:'<h3>routes/ <small>(user.routes.ts, service.routes.ts)</small></h3><p>Cada línea asocia <b>método + URL → cadena de pasos</b>:</p><pre>router.post(\'/login\', validateBody(loginSchema), login);</pre><p><b>¿POST /login es una función hecha en otro lado?</b> <code>router.post(...)</code> es un método que ya trae Express: "cuando llegue un POST a <code>/login</code>, ejecutá estos pasos en este orden". Tu función es el último paso (el controller).</p><p><b>¿Una vez o siempre?</b> Las líneas se leen <b>una vez</b> al arrancar (se arma la tabla); en cada request Express <b>consulta</b> esa tabla de arriba hacia abajo. Por eso <code>/inactive</code> va antes de <code>/:id</code>.</p>'},
+ mw:{x:30,y:350,w:300,h:48,k:'each',nm:'middlewares/',bd:'cada request, solo los de la ruta',short:'Filtros que corren antes del controller. Solo los que lista la ruta.',
+  long:'<h3>middlewares/ <small>(auth, role, validate)</small></h3><p><b>¿Se recorren todos?</b> No. Solo los que la ruta lista, en ese orden. Cada uno llama a <code>next()</code> para seguir, o responde y corta ahí.</p><p><b>¿Por qué "auth.middleware.ts → authenticateToken"?</b> La flecha era "archivo → función que exporta"; es una sola función. Lo que sí es distinto:</p><ul><li><code>authenticateToken</code> <b>ya es</b> el middleware (en la ruta va sin paréntesis).</li><li><code>checkRole([1])</code> y <code>validateBody(schema)</code> son funciones que <b>devuelven</b> un middleware: se invocan al definir la ruta.</li></ul><p><b>Orden:</b> <code>authenticateToken</code> va antes que <code>checkRole</code> porque este lee <code>req.user</code>, que escribe el primero.</p><p><b>¿Quién puede ver lo de admin?</b> Cualquiera con cuenta: <code>checkRole([1])</code> deja pasar al rol 1, que es <code>user</code> y es el que tienen los 4 usuarios. Un usuario con rol 2 (<code>admin</code>) recibiría 403. Hoy está al revés.</p><p><code>schemas/</code> (zod) los usa <code>validateBody</code> para saber qué forma debe tener el body.</p>'},
+ ctrl:{x:30,y:420,w:300,h:48,k:'each',nm:'controllers/',bd:'cada request',short:'Capa HTTP: lee req, llama al service, responde con un status.',
+  long:'<h3>controllers/ <small>(capa HTTP)</small></h3><p>Saca los datos de <code>req.body</code> o <code>req.params</code>, llama al service y responde con el código HTTP. <b>No tiene SQL ni reglas de negocio.</b></p><p>Si algo falla, <code>catch (error) { next(error); }</code> lo manda al <code>errorMiddleware</code>.</p>'},
+ svc:{x:30,y:490,w:300,h:48,k:'each',nm:'services/',bd:'cada request',short:'Reglas de negocio. Lanza Error si algo no se cumple.',
+  long:'<h3>services/ <small>(reglas de negocio)</small></h3><p>Decide qué está permitido: "el servicio no existe", "ya hay uno con ese nombre", "contraseña incorrecta". Lanza <code>throw new Error(...)</code> cuando se viola una regla.</p><p><b>¿Cómo definimos qué va en el JWT?</b> En <code>user.service.ts</code>, en la llamada a <code>jwt.sign</code>:</p><pre>jwt.sign({ public_id, user_name, role_id }, env.JWT_SECRET, { expiresIn: \'2h\' })</pre><p>El contenido lo puede leer cualquiera (no está encriptado); la <b>firma</b> solo impide modificarlo. Por eso nunca va la contraseña. Y el rol queda fijo en el token hasta que vence.</p>'},
+ repo:{x:30,y:560,w:300,h:48,k:'each',nm:'repositories/',bd:'cada request',short:'Solo SQL parametrizado con pool.query.',
+  long:'<h3>repositories/ <small>(capa de datos)</small></h3><p>Solo SQL, con parámetros (<code>$1</code>, <code>$2</code>) para evitar inyección SQL, ejecutado con <code>pool.query</code> (el pool de <code>database.ts</code>).</p><p>Un registro → <code>result.rows[0] || null</code>. Varios → <code>result.rows</code> (siempre un array, <code>[]</code> si no hay filas).</p>'},
+ pg:{x:30,y:630,w:300,h:48,k:'ext',nm:'PostgreSQL',bd:'en Docker, siempre encendido',short:'La base real (puerto 5433, authshield_db).',
+  long:'<h3>PostgreSQL</h3><p>Corre en un contenedor de Docker (<code>docker compose up -d</code>), en el puerto <b>5433</b> de tu PC. Tablas reales hoy: <code>roles</code>, <code>users</code>, <code>services</code>, <code>permissions</code>, <code>role_permissions</code>, <code>refresh_tokens</code>.</p>'},
+ err:{x:370,y:350,w:170,h:188,k:'err',nm:'errorMiddleware',bd:'solo si hay error',short:'Atrapa lo que llega con next(error).',
+  long:'<h3>errorMiddleware <small>(error.middleware.ts)</small></h3><p><b>¿Por qué va al final?</b> Express ejecuta en el orden en que registrás, y un middleware de 4 parámetros <code>(err, req, res, next)</code> atrapa los errores de lo que está <b>antes</b>. Al final cubre todo.</p><p>Hoy: si es un error de zod responde 400; <b>cualquier otro error responde 500</b>. Por eso "Servicio no encontrado" da 500 y no 404. Se arregla en la etapa 1 del roadmap.</p>'}
+};
+const ORDER=['env','db','init','client','app','routes','mw','ctrl','svc','repo','pg','err'];
+const S = {
+ start:{label:'Arrancar el servidor (una vez)',nodes:['env','db','routes','app','err'],steps:[
+  {n:'app',tag:'once',t:'Ejecutás npm run dev',b:'tsx lee src/app.ts. Antes de correr el código de app.ts, se ejecutan sus import, y eso arrastra al resto de los archivos.',c:'"dev": "tsx watch src/app.ts"   // package.json'},
+  {n:'env',tag:'once',t:'env.ts lee y valida el .env',b:'Es lo primero en ejecutarse porque database.ts lo importa. Carga el .env en process.env y zod revisa que no falte nada. Si falta algo, el programa se corta acá.',c:'dotenv.config();\nconst _env = envSchema.safeParse(process.env);\nif (!_env.success) { process.exit(1); }'},
+  {n:'db',tag:'once',t:'database.ts crea el pool',b:'Arma el pool con los datos de env. Todavía no consulta nada: las conexiones reales se abren con la primera consulta.',c:'export const pool = new Pool({ host: env.DB_HOST, ... });'},
+  {n:'routes',tag:'once',t:'Se leen las rutas',b:'Cada router.get/post/... se registra en una lista. Ningún controller se ejecuta todavía: solo se anota "para esta URL, esta cadena".',c:"router.post('/login', validateBody(loginSchema), login);"},
+  {n:'app',tag:'once',t:'app.ts monta todo',b:'Crea la app y registra, en este orden: express.json(), las rutas y, al final, el errorMiddleware.',c:"const app = express();\napp.use(express.json());\napp.use('/api/users', userRoutes);\napp.use('/api/services', serviceRoutes);\napp.use(errorMiddleware);"},
+  {n:'err',tag:'once',t:'El errorMiddleware queda registrado',b:'Solo se registra; no se ejecuta. Va al final para atrapar los errores de todo lo anterior.'},
+  {n:'app',tag:'once',t:'app.listen: el servidor queda esperando',b:'Desde acá no se repite nada de lo anterior. Cada request nueva solo consulta la tabla que se armó.',c:'app.listen(env.PORT, () => { ... });',nt:'Esto NO se repite en cada request: ni env.ts, ni la creación del pool, ni el montaje de rutas.'}
+ ]},
+ login:{label:'Login (POST /api/users/login)',nodes:['client','app','routes','mw','ctrl','svc','repo','pg','db'],steps:[
+  {n:'client',tag:'each',t:'El cliente manda la request',b:'Método POST, URL /api/users/login y un body JSON con email y password.',c:'POST /api/users/login\n{ "email": "...", "password": "..." }'},
+  {n:'app',tag:'each',t:'app.ts: express.json()',b:'Convierte el texto JSON en el objeto req.body y deja pasar la request hacia el router que corresponde al prefijo /api/users.',c:"app.use(express.json());\napp.use('/api/users', userRoutes);"},
+  {n:'routes',tag:'each',t:'user.routes.ts: busca "POST /login"',b:'Encuentra la línea y obtiene la cadena de pasos. Esa cadena tiene un solo middleware: validateBody. No pide token porque el login es público.',c:"router.post('/login', validateBody(loginSchema), login);",nt:'No corren authenticateToken ni checkRole: esta ruta no los lista.'},
+  {n:'mw',tag:'each',t:'validateBody(loginSchema)',b:'Revisa que el body tenga la forma pedida (email válido, password presente). Si no, responde 400 y la cadena se corta. Si sí, llama a next().',c:'const validation = schema.safeParse(req.body);\nif (validation.success) { return next(); }\nreturn res.status(400).json({ ... });'},
+  {n:'ctrl',tag:'each',t:'login (controller)',b:'Saca email y password de req.body y llama al service. No tiene lógica propia.',c:'const result = await loginUser(email, password);\nreturn res.status(200).json(result);'},
+  {n:'svc',tag:'each',t:'loginUser pide el usuario',b:'El service necesita los datos del usuario, así que se los pide al repository.',c:'const user = await getUserByEmail(email);\nif (!user) throw new Error(\'Credenciales inválidas\');'},
+  {n:'repo',tag:'each',t:'getUserByEmail ejecuta el SQL',b:'Usa el pool (creado al arrancar) para consultar. El $1 se reemplaza por el email sin riesgo de inyección SQL.',c:"SELECT * FROM users WHERE email = $1"},
+  {n:'pg',tag:'each',t:'PostgreSQL devuelve la fila',b:'Devuelve las filas encontradas (un array). El repository entrega rows[0] o null si no hay nada.'},
+  {n:'svc',tag:'each',t:'El service compara y firma',b:'bcrypt compara la contraseña con el hash guardado. Si coincide, firma un JWT con public_id, user_name y role_id, válido 2 horas.',c:'await bcrypt.compare(password_raw, user.password_hash);\njwt.sign({ public_id, user_name, role_id }, env.JWT_SECRET, { expiresIn: \'2h\' });'},
+  {n:'ctrl',tag:'each',t:'El controller responde 200',b:'Devuelve el token y los datos del usuario. Si el service hubiera lanzado "Credenciales inválidas", este controller responde 401 (login es el único que maneja eso solo).',c:'return res.status(200).json(result);'},
+  {n:'client',tag:'each',t:'El cliente guarda el token',b:'Ese token se manda después en el header Authorization para las rutas protegidas.',c:'Authorization: Bearer <token>'}
+ ]},
+ auth:{label:'Ruta protegida (GET /api/services/inactive)',nodes:['client','app','routes','mw','ctrl','svc','repo','pg','db','err'],steps:[
+  {n:'client',tag:'each',t:'El cliente manda el token',b:'GET /api/services/inactive con el header Authorization: Bearer <token>.',c:'GET /api/services/inactive\nAuthorization: Bearer eyJhbGciOi...'},
+  {n:'app',tag:'each',t:'app.ts: express.json()',b:'Corre en todas las requests. Acá no hay body, así que no hace nada visible. Pasa al router de /api/services.'},
+  {n:'routes',tag:'each',t:'service.routes.ts: busca "GET /inactive"',b:'/inactive está declarado antes de /:id. Si estuviera después, Express tomaría la palabra "inactive" como si fuera un id.',c:"router.get('/inactive', authenticateToken,\n  checkRole([1]), getInactiveServicesController);"},
+  {n:'mw',tag:'each',t:'1.º middleware: authenticateToken',b:'Lee el header, verifica la firma del JWT con JWT_SECRET y guarda el contenido en req.user. Sin header responde 401; con token inválido o vencido, 403 (debería ser 401).',c:"const verif = jwt.verify(token, env.JWT_SECRET);\n(req as any).user = verif;\nnext();"},
+  {n:'mw',tag:'each',t:'2.º middleware: checkRole([1])',b:'Lee req.user.role_id y deja pasar solo si está en la lista. Acá está el problema: el rol 1 es user, no admin. Pasan los 4 usuarios que existen y un admin (rol 2) sería rechazado.',c:'if (allowedRoles.includes(role)) { return next(); }\nreturn res.status(403).json({ ... });',nt:'Si cualquiera de los dos middlewares responde, la cadena se corta y el controller no llega a correr.'},
+  {n:'ctrl',tag:'each',t:'getInactiveServicesController',b:'Llama al service y responde con la lista.',c:'const InactiveServices = await getInactiveServices();\nreturn res.status(200).json(InactiveServices);'},
+  {n:'svc',tag:'each',t:'getInactiveServices',b:'No tiene reglas que validar: un listado vacío nunca es error. Solo pide los datos al repository.'},
+  {n:'repo',tag:'each',t:'getInactiveServices ejecuta el SQL',b:'Una consulta sin parámetros. Devuelve siempre un array (vacío si no hay).',c:'SELECT * FROM services WHERE is_active=false'},
+  {n:'pg',tag:'each',t:'PostgreSQL devuelve las filas',b:'Hoy hay 6 servicios, 1 activo: devuelve 5.'},
+  {n:'ctrl',tag:'each',t:'Responde 200 con el array',b:'La respuesta vuelve por el mismo camino hacia el cliente.'},
+  {n:'client',tag:'each',t:'El cliente recibe la lista',b:'Mismo camino de ida y vuelta que en el login; solo cambió la cadena de middlewares.',nt:'El errorMiddleware no se usó: nadie llamó a next(error).'}
+ ]},
+ error:{label:'Cuando algo falla (GET /api/services/9999)',nodes:['client','app','routes','ctrl','svc','repo','pg','db','err'],steps:[
+  {n:'client',tag:'each',t:'El cliente pide un servicio que no existe',b:'GET /api/services/9999. No hace falta token: esta ruta es pública.',c:'GET /api/services/9999'},
+  {n:'app',tag:'each',t:'app.ts: express.json()',b:'Pasa la request al router de /api/services.'},
+  {n:'routes',tag:'each',t:'service.routes.ts: busca "GET /:id"',b:'Esta ruta no lista ningún middleware: va directo al controller.',c:"router.get('/:id', getServiceByIdController);",nt:'No corre ningún middleware (ni validateBody, ni authenticateToken).'},
+  {n:'ctrl',tag:'each',t:'getServiceByIdController',b:'Convierte el id de texto a número y llama al service dentro de un try/catch.',c:'const id = Number(req.params.id);\ntry { await getServiceById(id); } catch (error) { next(error); }'},
+  {n:'svc',tag:'each',t:'getServiceById pide el servicio',b:'Pide el servicio al repository y se queda esperando el resultado.'},
+  {n:'repo',tag:'each',t:'El repository consulta',b:'Busca solo entre los activos.',c:'SELECT * FROM services WHERE is_active=true AND id=$1'},
+  {n:'pg',tag:'each',t:'PostgreSQL devuelve 0 filas',b:'No es un error de la base: simplemente no hay fila. El repository traduce el array vacío a null.',c:'return result.rows[0] || null;'},
+  {n:'svc',tag:'err',t:'El service lanza un Error',b:'Es una regla de negocio: si no hay servicio, se avisa lanzando un Error. Hasta acá es un Error común, sin código HTTP.',c:"if (!foundservice) { throw new Error('Servicio no encontrado'); }"},
+  {n:'ctrl',tag:'err',t:'El controller lo atrapa y llama a next(error)',b:'El catch no responde él mismo: le pasa el error a Express, que salta directo al errorMiddleware.',c:'catch (error) { next(error); }'},
+  {n:'err',tag:'err',t:'errorMiddleware decide el código',b:'No es un error de zod, así que cae en el caso por defecto: 500. Lo correcto sería 404. Falta una clase de error con código HTTP (etapa 1 del roadmap).',c:"return res.status(500).json({ status: 'error', message: 'Internal server error' });"},
+  {n:'client',tag:'err',t:'El cliente recibe 500',b:'El error no se resolvió bien, pero el recorrido muestra para qué sirve el errorMiddleware: concentrar las respuestas de error en un solo lugar.'}
+ ]}
+};
+const TAGS={once:['una sola vez al arrancar','t-once'],each:['en cada request','t-each'],err:['camino de error','t-err']};
+const DOUBTS=[
+ ['¿Qué son las dependencias y los scripts (package.json)?','<p><b>dependencies:</b> librerías que el programa necesita para funcionar (<code>express</code>, <code>pg</code>, <code>zod</code>, <code>jsonwebtoken</code>, <code>bcrypt</code>…). <b>devDependencies:</b> las que usás solo mientras desarrollás (<code>typescript</code>, <code>tsx</code>, los <code>@types/...</code>).</p><p><b>scripts:</b> atajos de comandos. Tu único útil es <code>"dev": "tsx watch src/app.ts"</code>, que se ejecuta con <code>npm run dev</code>.</p>'],
+ ['¿Qué diferencia hay entre package.json y package-lock.json?','<p><code>package.json</code> dice <b>lo que pedís</b>, con rangos: <code>"express": "^5.2.1"</code> significa "5.2.1 o una versión compatible más nueva". Lo editás vos.</p><p><code>package-lock.json</code> guarda <b>las versiones exactas</b> que quedaron instaladas, para que otra PC instale lo mismo. Lo escribe npm; no se edita a mano.</p>'],
+ ['¿Qué son las reglas de TypeScript, tsc y tsx?','<ul><li><b>Reglas:</b> viven en <code>tsconfig.json</code> y definen qué tan estricto es el chequeo de tipos.</li><li><b>tsc:</b> el compilador de TypeScript. Revisa los tipos y marca errores.</li><li><b>tsx:</b> ejecuta TypeScript directamente, pero <b>no revisa tipos</b>.</li></ul><p>Por eso tu proyecto corre con <code>npm run dev</code> aunque <code>tsc</code> hoy falle: nunca se está chequeando.</p>'],
+ ['¿Para qué es exactamente el .env.example?','<p>Es una <b>plantilla sin secretos</b> que sí se sube a Git. Quien clone el repo la copia como <code>.env</code> y pone sus propias contraseñas y claves. Tu <code>.env</code> real no se sube (está en <code>.gitignore</code>).</p><p>El tuyo está incompleto: le faltan <code>JWT_SECRET</code> y <code>PORT</code>.</p>'],
+ ['¿Qué participa de la request y qué no?','<ul><li><b>Una sola vez, al arrancar:</b> <code>env.ts</code>, la creación del pool en <code>database.ts</code>, la lectura de <code>routes/</code> y el montaje en <code>app.ts</code>.</li><li><b>En cada request:</b> <code>app.ts</code> (consultando su tabla), <code>routes/</code>, los <code>middlewares/</code> de esa ruta, <code>controllers/</code>, <code>services/</code>, <code>repositories/</code> y la base.</li><li><b>Solo si hay error:</b> <code>errorMiddleware</code>.</li><li><b>A mano:</b> <code>init-db.ts</code>.</li><li><b>Solo al editar o compilar:</b> <code>types/</code> (tipos de TypeScript, no existen al ejecutar).</li></ul>'],
+ ['¿Por qué importa el orden en que se hacen las cosas?','<p>Express ejecuta <b>en el orden en que registrás</b>. De ahí salen todas las reglas de orden del proyecto:</p><ul><li><code>errorMiddleware</code> va al final de <code>app.ts</code>, para atrapar errores de todo lo anterior.</li><li><code>/inactive</code> va antes de <code>/:id</code> en las rutas, para que no se confunda con un id.</li><li><code>authenticateToken</code> va antes de <code>checkRole</code>, porque el segundo lee <code>req.user</code>, que escribe el primero.</li><li>Las capas siguen el orden controller → service → repository: cada una solo habla con la siguiente.</li></ul>'],
+ ['¿Dónde entran schemas/ y types/?','<p><b>schemas/</b> (zod) describen la forma que debe tener el body. Los usa <code>validateBody</code> en cada request que lo lista.</p><p><b>types/</b> (<code>service.types.ts</code>) son tipos de TypeScript: ayudan al editor y al compilador, pero desaparecen al ejecutar. No participan de ninguna request.</p>']
+];
+const svg=document.getElementById('map'),NS='http://www.w3.org/2000/svg',tip=document.getElementById('tip'),stage=document.querySelector('.stage');
+const el=(n,a={},p=svg)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const ctr=id=>({x:N[id].x+N[id].w/2,y:N[id].y+N[id].h/2});
+el('defs').innerHTML='<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>';
+const z1=el('rect',{class:'zone',x:20,y:8,width:530,height:96,rx:12});el('text',{class:'zl',x:34,y:26}).textContent='Preparación (fuera de las requests)';
+const z2=el('rect',{class:'zone',x:16,y:116,width:330,height:576,rx:12});el('text',{class:'zl',x:30,y:134}).textContent='Camino de cada request';
+const chain=['client','app','routes','mw','ctrl','svc','repo','pg'];
+for(let i=0;i<chain.length-1;i++){const a=N[chain[i]],b=N[chain[i+1]];el('line',{class:'edge',x1:a.x+a.w/2,y1:a.y+a.h,x2:b.x+b.w/2,y2:b.y-3,'marker-end':'url(#ah)'})}
+[['mw',24],['ctrl',24],['svc',24]].forEach(([id,dy])=>{const a=N[id];el('line',{class:'edge',x1:a.x+a.w,y1:a.y+dy,x2:N.err.x-3,y2:a.y+dy,'stroke-dasharray':'4 3','marker-end':'url(#ah)'})});
+const trail=el('g');
+const nodeEls={};
+ORDER.forEach(id=>{const n=N[id],g=el('g',{class:'node k-'+n.k,tabindex:0,role:'button','aria-label':n.nm});
+ el('rect',{x:n.x,y:n.y,width:n.w,height:n.h,rx:8},g);
+ if(id==='err'){el('text',{class:'nm',x:n.x+n.w/2,y:n.y+26,'text-anchor':'middle'},g).textContent=n.nm;el('text',{class:'bd',x:n.x+n.w/2,y:n.y+46,'text-anchor':'middle'},g).textContent=n.bd}
+ else{el('text',{class:'nm',x:n.x+n.w/2,y:n.y+n.h/2-5,'text-anchor':'middle'},g).textContent=n.nm;el('text',{class:'bd',x:n.x+n.w/2,y:n.y+n.h/2+14,'text-anchor':'middle'},g).textContent=n.bd}
+ g.addEventListener('mouseenter',e=>showTip(id,e));g.addEventListener('mousemove',e=>showTip(id,e));g.addEventListener('mouseleave',()=>tip.classList.remove('show'));
+ g.addEventListener('focus',()=>showTip(id));g.addEventListener('blur',()=>tip.classList.remove('show'));
+ g.addEventListener('click',()=>select(id));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(id)}});
+ nodeEls[id]=g});
+const pkt=el('circle',{id:'pkt',r:9,cx:30,cy:30});
+function showTip(id,e){const n=N[id];tip.innerHTML='<b>'+n.nm+'</b>'+n.short+'<br><span style="color:var(--mut)">'+n.bd+(S[cur].nodes.includes(id)?'':' · no participa en este escenario')+'</span>';tip.classList.add('show');
+ const r=stage.getBoundingClientRect();let x,y;if(e&&e.clientX!==undefined){x=e.clientX-r.left+14;y=e.clientY-r.top+14}else{const b=nodeEls[id].getBoundingClientRect();x=b.left-r.left+20;y=b.bottom-r.top+6}
+ x=Math.max(6,Math.min(x,r.width-tip.offsetWidth-6));y=Math.max(6,Math.min(y,r.height-tip.offsetHeight-6));tip.style.left=x+'px';tip.style.top=y+'px'}
+function select(id){Object.values(nodeEls).forEach(g=>g.classList.remove('sel'));nodeEls[id].classList.add('sel');document.getElementById('info').innerHTML=N[id].long+(S[cur].nodes.includes(id)?'':'<p class="hint">En el escenario actual este archivo no participa.</p>')}
+let cur='login',idx=0,raf=0,timer=null;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function movePkt(x,y,instant){cancelAnimationFrame(raf);const fx=+pkt.getAttribute('cx'),fy=+pkt.getAttribute('cy'),t0=performance.now(),d=(instant||reduce)?0:650;
+ (function f(t){const k=d?Math.min(1,(t-t0)/d):1,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;pkt.setAttribute('cx',fx+(x-fx)*e);pkt.setAttribute('cy',fy+(y-fy)*e);if(k<1)raf=requestAnimationFrame(f)})(t0)}
+function render(instant){const sc=S[cur],st=sc.steps[idx];
+ Object.entries(nodeEls).forEach(([id,g])=>{g.classList.toggle('dim',!sc.nodes.includes(id));g.classList.remove('active','visited')});
+ trail.innerHTML='';for(let i=0;i<=idx;i++){nodeEls[sc.steps[i].n].classList.add('visited');if(i>0&&sc.steps[i].n!==sc.steps[i-1].n){const a=ctr(sc.steps[i-1].n),b=ctr(sc.steps[i].n);el('line',{class:'trail',x1:a.x,y1:a.y,x2:b.x,y2:b.y},trail)}}
+ nodeEls[st.n].classList.remove('visited');nodeEls[st.n].classList.add('active');const c=ctr(st.n);movePkt(c.x,c.y,instant);
+ const tg=TAGS[st.tag];const stg=document.getElementById('stag');stg.textContent=tg[0];stg.className='tag '+tg[1];
+ document.getElementById('stitle').textContent=st.t;document.getElementById('sbody').textContent=st.b;
+ const code=document.getElementById('scode');code.hidden=!st.c;code.textContent=st.c||'';const nt=document.getElementById('snot');nt.hidden=!st.nt;nt.textContent=st.nt?'No pasa acá: '+st.nt.replace(/^No pasa acá:\s*/,''):'';
+ document.getElementById('cnt').textContent='Paso '+(idx+1)+' de '+sc.steps.length;
+ document.getElementById('prev').disabled=idx===0;document.getElementById('next').disabled=idx===sc.steps.length-1;
+ const dots=document.getElementById('dots');dots.innerHTML='';sc.steps.forEach((s,i)=>{const b=document.createElement('button');b.className=i<idx?'done':i===idx?'now':'';b.setAttribute('aria-label','Ir al paso '+(i+1));b.onclick=()=>{stop();idx=i;render()};dots.appendChild(b)})}
+function setScenario(k){stop();cur=k;idx=0;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));render(true)}
+function stop(){clearInterval(timer);timer=null;document.getElementById('play').textContent='Reproducir'}
+function go(d){const m=S[cur].steps.length-1;idx=Math.max(0,Math.min(m,idx+d));render()}
+document.getElementById('prev').onclick=()=>{stop();go(-1)};document.getElementById('next').onclick=()=>{stop();go(1)};
+document.getElementById('reset').onclick=()=>{stop();idx=0;render()};
+document.getElementById('play').onclick=()=>{if(timer){stop();return}if(idx===S[cur].steps.length-1)idx=0,render();document.getElementById('play').textContent='Pausar';timer=setInterval(()=>{if(idx>=S[cur].steps.length-1){stop();return}go(1)},4200)};
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('summary'))return;if(e.key==='ArrowRight'){stop();go(1)}if(e.key==='ArrowLeft'){stop();go(-1)}});
+Object.keys(S).forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=S[k].label;b.onclick=()=>setScenario(k);document.getElementById('tabs').appendChild(b)});
+document.getElementById('doubts').innerHTML=DOUBTS.map(d=>'<details><summary>'+d[0]+'</summary>'+d[1]+'</details>').join('');
+setScenario('login');
+</script></body></html>
