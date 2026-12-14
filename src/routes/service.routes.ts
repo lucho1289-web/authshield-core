@@ -12,7 +12,7 @@ import {
 } from '../controllers/service.controller';
 import { authenticateToken } from '../middlewares/auth.middleware'; // Ajustá la ruta según la ubicación de tu middleware
 import { checkRole } from '../middlewares/role.middleware'; // Verificá que checkRole también esté importado
-
+import {ROLES} from '../config/roles' ;
 const router = Router();
 
 // Ruta POST para crear un servicio
@@ -20,7 +20,7 @@ router.post('/', validateBody(serviceSchema), createServiceController);
 router.get(
   '/inactive',
   authenticateToken,
-  checkRole([1]),
+  checkRole([ROLES.admin]),
   getInactiveServicesController
 );
 router.get('/',getServicesController);
@@ -30,7 +30,7 @@ router.delete('/:id', deleteServiceController);
 router.patch(
   '/:id/reactivate',
   authenticateToken,
-  checkRole([1]),
+  checkRole([ROLES.admin]),
   reactivateServiceController
 );
 

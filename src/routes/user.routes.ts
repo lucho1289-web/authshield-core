@@ -4,11 +4,11 @@ import { validateBody } from '../middlewares/validate.middleware';
 import { authenticateToken } from '../middlewares/auth.middleware';
 import { registerSchema, loginSchema } from '../schemas/user.schema';
 import { checkRole } from '../middlewares/role.middleware';
-
+import {ROLES} from '../config/roles' ;
 const router = Router();
 
 // Endpoint protegido para administradores
-router.get('/admin/dashboard', authenticateToken, checkRole([1]), (req, res) => {
+router.get('/admin/dashboard', authenticateToken, checkRole([ROLES.admin]), (req, res) => {
   res.json({ message: 'Bienvenido al panel de administración' });
 });
 
