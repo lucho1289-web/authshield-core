@@ -2,7 +2,7 @@
 
 Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, commit). El detalle y los fundamentos de cada punto están en [ESTADO-Y-PLAN.md](ESTADO-Y-PLAN.md).
 
-**Leyenda:** `[ ]` pendiente · `[~]` en curso · `[x]` hecho · 👤 lo escribe Lucho · 🤖 mecánico, lo puede hacer Claude
+**Leyenda:** `[ ]` pendiente · `[~]` en curso · `[x]` hecho · 👤 lo escribe Lucho · 🤖 mecánico, lo puede hacer Claude · `⚖N` peso por complejidad (1 muy chica, 2 chica, 3 mediana, 5 grande, 8 muy grande). El avance se calcula sobre la suma de pesos, no sobre la cantidad de tareas. Los pesos son una estimación: se corrigen si una tarea resulta más fácil o más difícil
 
 **Ritmo de referencia:** 1 sesión ≈ 2–3 h. **MVP estimado:** 18–25 sesiones. **Completo:** 24–34 (reajustado el 2026-12-10, al cerrar la etapa 0).
 
@@ -18,56 +18,56 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 ---
 
 ## Etapa 0 — Re-arranque
-- [x] 👤 Prender Docker Desktop y levantar la DB (`docker compose up -d`) — 2026-12-10
-- [x] 👤 Mirar la base real — 2026-12-10: `services` usa `id`; roles = `user`(1), `admin`(2), sin `barber`; todos los usuarios son rol 1
-- [x] 👤 Correr `api.http` y anotar qué responde cada request — 2026-12-10 (hecho con Claude; resultados en la bitácora)
-- [x] 👤 Repasar el recorrido de una request — 2026-12-10 (mapa interactivo + explicación propia de `checkRole`)
-- [x] 🤖 Actualizar `ESTADO-Y-PLAN.md` con lo verificado y reajustar el estimado — 2026-12-10
+- [x] 👤 ⚖1 Prender Docker Desktop y levantar la DB (`docker compose up -d`) — 2026-12-10
+- [x] 👤 ⚖1 Mirar la base real — 2026-12-10: `services` usa `id`; roles = `user`(1), `admin`(2), sin `barber`; todos los usuarios son rol 1
+- [x] 👤 ⚖1 Correr `api.http` y anotar qué responde cada request — 2026-12-10 (hecho con Claude; resultados en la bitácora)
+- [x] 👤 ⚖2 Repasar el recorrido de una request — 2026-12-10 (mapa interactivo + explicación propia de `checkRole`)
+- [x] 🤖 ⚖1 Actualizar `ESTADO-Y-PLAN.md` con lo verificado y reajustar el estimado — 2026-12-10
 
 ## Etapa 1 — Cimientos
-- [x] 👤 Arreglar `init-db.ts` — 2026-12-11: template literal cerrado, `services` con `id` y `name` VARCHAR(50) UNIQUE, seed de roles con ids fijos + `setval`. Probado en una base temporal vacía (creó las 7 tablas, `user`=1 y `admin`=2, un rol nuevo sin id recibió el 3, segunda corrida sin errores). `created_at` queda en el script (la base real no lo tiene; se agrega con `ALTER TABLE` cuando haga falta)
-- [x] 👤 Definir roles en constantes (solo `user` y `admin`; los dueños son admin y barberos a la vez) y alinear seed, `checkRole` y documentación — 2026-12-13: probado, un usuario común recibe 403 en las rutas de admin
-- [ ] 👤 Forma de crear un admin/barbero (seed o endpoint)
-- [ ] 👤 `AppError` con status HTTP; `errorMiddleware` lo respeta (404, 409, 401)
-- [ ] 👤 Servicios: "no encontrado" → 404, "ya existe" → 409; validar `id` numérico
-- [ ] 👤 Register: email/usuario duplicado → 409
-- [x] 👤 Proteger `POST/PUT/DELETE` de servicios (`authenticateToken` + `checkRole`) — 2026-12-13: probado, 401 sin token; 201/200/200 como admin
-- [ ] 👤 `authenticateToken`: token inválido/vencido → 401
-- [ ] 👤 Sacar la contraseña de `docker-compose.yml` (variables de entorno); completar `.env.example` (`JWT_SECRET`, `PORT`)
-- [ ] 👤 Migrar a zod 4 (`required_error` → `error`, `.errors` → `.issues`)
-- [ ] 🤖 Dejar `tsc --noEmit` limpio (`import type` masivos, `@types/pg`, ajuste de `tsconfig`) y agregar script `typecheck`
-- [ ] 🤖 Reordenar `api.http` y sacar tokens/contraseñas reales
+- [x] 👤 ⚖3 Arreglar `init-db.ts` — 2026-12-11: template literal cerrado, `services` con `id` y `name` VARCHAR(50) UNIQUE, seed de roles con ids fijos + `setval`. Probado en una base temporal vacía (creó las 7 tablas, `user`=1 y `admin`=2, un rol nuevo sin id recibió el 3, segunda corrida sin errores). `created_at` queda en el script (la base real no lo tiene; se agrega con `ALTER TABLE` cuando haga falta)
+- [x] 👤 ⚖3 Definir roles en constantes (solo `user` y `admin`; los dueños son admin y barberos a la vez) y alinear seed, `checkRole` y documentación — 2026-12-13: probado, un usuario común recibe 403 en las rutas de admin
+- [ ] 👤 ⚖1 Forma de crear un admin/barbero (seed o endpoint)
+- [ ] 👤 ⚖3 `AppError` con status HTTP; `errorMiddleware` lo respeta (404, 409, 401)
+- [ ] 👤 ⚖2 Servicios: "no encontrado" → 404, "ya existe" → 409; validar `id` numérico
+- [ ] 👤 ⚖1 Register: email/usuario duplicado → 409
+- [x] 👤 ⚖2 Proteger `POST/PUT/DELETE` de servicios (`authenticateToken` + `checkRole`) — 2026-12-13: probado, 401 sin token; 201/200/200 como admin
+- [ ] 👤 ⚖1 `authenticateToken`: token inválido/vencido → 401
+- [ ] 👤 ⚖1 Sacar la contraseña de `docker-compose.yml` (variables de entorno); completar `.env.example` (`JWT_SECRET`, `PORT`)
+- [ ] 👤 ⚖2 Migrar a zod 4 (`required_error` → `error`, `.errors` → `.issues`)
+- [ ] 🤖 ⚖1 Dejar `tsc --noEmit` limpio (`import type` masivos, `@types/pg`, ajuste de `tsconfig`) y agregar script `typecheck`
+- [ ] 🤖 ⚖1 Reordenar `api.http` y sacar tokens/contraseñas reales
 
 ## Etapa 2 — Turnos (núcleo)
-- [ ] 👤 Cerrar decisiones de diseño (ver abajo): `barber_id`, `end_time`, estados, zona horaria
-- [ ] 👤 Tabla `appointments` en `init-db.ts` (con restricción de no superposición por barbero)
-- [ ] 👤 `appointment.schema.ts`
-- [ ] 👤 `appointment.repository.ts`
-- [ ] 👤 `appointment.service.ts` (servicio activo, no pasado, sin superposición, permisos por rol)
-- [ ] 👤 `appointment.controller.ts`
-- [ ] 👤 `appointment.routes.ts` (cliente: propios; admin/barbero: agenda)
-- [ ] 👤 Pruebas en `api.http` (200/201/400/401/403/404/409)
-- [ ] 🤖 Bloques repetidos de `api.http` y mensaje de commit
+- [ ] 👤 ⚖3 Cerrar decisiones de diseño (ver abajo): `barber_id`, `end_time`, estados, zona horaria
+- [ ] 👤 ⚖4 Tabla `appointments` en `init-db.ts` (con restricción de no superposición por barbero)
+- [ ] 👤 ⚖2 `appointment.schema.ts`
+- [ ] 👤 ⚖5 `appointment.repository.ts`
+- [ ] 👤 ⚖8 `appointment.service.ts` (servicio activo, no pasado, sin superposición, permisos por rol)
+- [ ] 👤 ⚖3 `appointment.controller.ts`
+- [ ] 👤 ⚖2 `appointment.routes.ts` (cliente: propios; admin/barbero: agenda)
+- [ ] 👤 ⚖3 Pruebas en `api.http` (200/201/400/401/403/404/409)
+- [ ] 🤖 ⚖1 Bloques repetidos de `api.http` y mensaje de commit
 
 ## Etapa 3 — Barberos y disponibilidad
-- [ ] 👤 Alta/baja de barberos (admin)
-- [ ] 👤 Asignar servicios a barberos (`barber_services`)
-- [ ] 👤 Horarios de trabajo por barbero (tabla + CRUD)
-- [ ] 👤 Endpoint de horarios libres por barbero, servicio y día
-- [ ] 👤 Pruebas en `api.http`
+- [ ] 👤 ⚖2 Alta/baja de barberos (admin)
+- [ ] 👤 ⚖3 Asignar servicios a barberos (`barber_services`)
+- [ ] 👤 ⚖5 Horarios de trabajo por barbero (tabla + CRUD)
+- [ ] 👤 ⚖8 Endpoint de horarios libres por barbero, servicio y día
+- [ ] 👤 ⚖2 Pruebas en `api.http`
 
 ## Etapa 4 — Endurecer auth
-- [ ] 👤 Refresh tokens (`refresh_tokens`)
-- [ ] 👤 Bloqueo por intentos fallidos (`failed_login_attempts`, `blocked_until`)
-- [ ] 👤 Rate limiting, `helmet`, `cors`
-- [ ] 👤 Decidir `public_id` vs `intern_id` en las URLs
-- [ ] 👤 (Opcional) verificación de email
+- [ ] 👤 ⚖5 Refresh tokens (`refresh_tokens`)
+- [ ] 👤 ⚖3 Bloqueo por intentos fallidos (`failed_login_attempts`, `blocked_until`)
+- [ ] 👤 ⚖2 Rate limiting, `helmet`, `cors`
+- [ ] 👤 ⚖2 Decidir `public_id` vs `intern_id` en las URLs
+- [ ] 👤 ⚖3 (Opcional) verificación de email
 
 ## Etapa 5 — Entrega
-- [ ] 🤖 Andamiaje de tests de integración; 👤 escribir los casos críticos
-- [ ] 👤 Scripts `build` / `start`
-- [ ] 🤖 Dockerfile de la API y README
-- [ ] 👤 Despliegue
+- [ ] 🤖 ⚖5 Andamiaje de tests de integración; 👤 escribir los casos críticos
+- [ ] 👤 ⚖2 Scripts `build` / `start`
+- [ ] 🤖 ⚖2 Dockerfile de la API y README
+- [ ] 👤 ⚖5 Despliegue
 
 ---
 

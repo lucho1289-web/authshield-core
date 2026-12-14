@@ -29,8 +29,9 @@ for (const line of md) {
     estimates[Number(m[1])] = m[2];
   } else if (cur && (m = line.match(/^- \[( |~|x)\] (.+)$/))) {
     const owner = m[2].includes('🤖') ? 'claude' : 'lucho';
-    const text = m[2].replace(/[👤🤖]\s*/gu, '').trim();
-    cur.tasks.push({ state: m[1], owner, text });
+    const weight = Number((m[2].match(/⚖(\d+)/) || [0, 1])[1]);
+    const text = m[2].replace(/[👤🤖]\s*|⚖\d+\s*/gu, '').trim();
+    cur.tasks.push({ state: m[1], owner, text, weight });
   } else if (section === 'Decisiones abiertas' && (m = line.match(/^\d+\. (.+)$/))) {
     decisions.push(m[1]);
   } else if (section === 'Decisiones tomadas' && (m = line.match(/^\d+\. (.+)$/))) {
@@ -41,8 +42,10 @@ for (const line of md) {
 }
 
 const all = stages.flatMap((s) => s.tasks);
-const score = (ts) => ts.reduce((a, t) => a + (t.state === 'x' ? 1 : t.state === '~' ? 0.5 : 0), 0);
-const pct = (ts) => (ts.length ? Math.round((score(ts) / ts.length) * 100) : 0);
+const points = (ts) => ts.reduce((a, t) => a + t.weight, 0);
+const score = (ts) => ts.reduce((a, t) => a + t.weight * (t.state === 'x' ? 1 : t.state === '~' ? 0.5 : 0), 0);
+const pct = (ts) => (ts.length ? Math.round((score(ts) / points(ts)) * 100) : 0);
+const mvp = () => stages.filter((s) => s.n <= 3).flatMap((s) => s.tasks);
 const icon = { ' ': '○', '~': '◐', x: '●' };
 
 const stageHtml = stages
@@ -52,10 +55,10 @@ const stageHtml = stages
     const items = s.tasks
       .map(
         (t) =>
-          `<li class="t-${t.state === 'x' ? 'x' : t.state === '~' ? 'w' : 'o'}"><span class="ic">${icon[t.state]}</span><span class="tx">${inline(t.text)}</span><span class="who ${t.owner}">${t.owner === 'claude' ? 'Claude' : 'Lucho'}</span></li>`
+          `<li class="t-${t.state === 'x' ? 'x' : t.state === '~' ? 'w' : 'o'}"><span class="ic">${icon[t.state]}</span><span class="tx">${inline(t.text)}</span><span class="who" title="Peso por complejidad">${t.weight} pt</span><span class="who ${t.owner}">${t.owner === 'claude' ? 'Claude' : 'Lucho'}</span></li>`
       )
       .join('');
-    return `<section class="card ${status}"><header><h2><span class="num">${s.n}</span>${esc(s.title)}</h2><div class="meta">${estimates[s.n] ? esc(estimates[s.n]) + ' sesiones · ' : ''}${s.tasks.filter((t) => t.state === 'x').length}/${s.tasks.length} tareas</div></header><div class="bar"><i style="width:${p}%"></i></div><ul>${items}</ul></section>`;
+    return `<section class="card ${status}"><header><h2><span class="num">${s.n}</span>${esc(s.title)}</h2><div class="meta">${estimates[s.n] ? esc(estimates[s.n]) + ' sesiones · ' : ''}${s.tasks.filter((t) => t.state === 'x').length}/${s.tasks.length} tareas · ${score(s.tasks)}/${points(s.tasks)} pts</div></header><div class="bar"><i style="width:${p}%"></i></div><ul>${items}</ul></section>`;
   })
   .join('\n');
 
@@ -92,7 +95,7 @@ ol li{display:list-item;border:0;padding:3px 0}.log{padding:6px 18px;list-style:
 </style></head><body><main>
 <h1>authshield-core — Roadmap</h1>
 <p class="sub">Generado desde <code>docs/ROADMAP.md</code> · ${new Date().toISOString().slice(0, 10)} · volvé a generarlo con <code>node docs/build-roadmap.js</code></p>
-<div class="top"><div class="row"><span class="big">${total}%</span><span class="sub" style="margin:0">${all.filter((t) => t.state === 'x').length} de ${all.length} tareas hechas</span></div>
+<div class="top"><div class="row"><span class="big">${total}%</span><span class="sub" style="margin:0">${score(all)} de ${points(all)} puntos · ${all.filter((t) => t.state === 'x').length} de ${all.length} tareas · etapas 0–3 (base del MVP): ${pct(mvp())}%</span></div>
 <div class="bar"><i style="width:${total}%"></i></div>
 <div class="tl">${stages.map((s) => { const p = pct(s.tasks); return `<div class="${p === 100 ? 'done' : p > 0 ? 'active' : ''}"><b></b>${s.n}. ${esc(s.title.split(' ')[0])}</div>`; }).join('')}</div>
 <div class="legend">○ pendiente · ◐ en curso · ● hecho — etiqueta: quién lo escribe (Lucho el código con decisión, Claude lo mecánico)</div></div>
@@ -105,4 +108,4 @@ ${done.length ? `<h3>Decisiones tomadas</h3><ol>${done.map((d) => `<li>${inline(
 </main></body></html>`;
 
 fs.writeFileSync(path.join(__dirname, 'roadmap.html'), html);
-console.log(`roadmap.html generado: ${total}% (${all.length} tareas, ${stages.length} etapas)`);
+console.log(`roadmap.html generado: ${total}% (${score(all)}/${points(all)} pts, etapas 0-3: ${pct(mvp())}%, ${all.length} tareas, ${stages.length} etapas)`);
