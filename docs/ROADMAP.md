@@ -96,6 +96,7 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 | 2026-12-11 | Lucho arregló el seed de `init-db.ts` (ids fijos + `setval`) y cerró el template literal; se decidió alinear el script al código (`services.id`) y Claude hizo ese cambio (PK y FK de `barber_services`). Falta probar el script en una base temporal. |
 | 2026-12-11 | `init-db.ts` probado en una base temporal (`authshield_scratch`, ya borrada): crea las 7 tablas, `roles` = `user`(1)/`admin`(2), el contador sigue bien (un rol sin id recibió el 3) y el script se puede correr dos veces. `services.name` ahora VARCHAR(50) UNIQUE. La base real no se tocó. |
 | 2026-12-13 | Lucho reemplazó `checkRole([1])` por `checkRole([ROLES.admin])` en las 3 rutas. Probado con usuario común: dashboard e inactivos dan 403. Todavía no hay ningún admin creado. |
+| 2026-12-13 | Primer admin creado por SQL (`UPDATE users SET role_id=2 WHERE user_name=...`) sobre `lucianoooo_dev`. Probado con su token: dashboard e inactivos dan 200. Pendiente dejar este paso escrito en el README. |
 
 ### Resultados de la prueba del 2026-12-10
 | Request | Esperado | Real |
