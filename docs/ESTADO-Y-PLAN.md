@@ -37,7 +37,7 @@ Columnas de `users` que existen y todavía no se usan: `email_verified`, `blocke
 4. **No hay forma de crear un admin ni un barbero desde la API.** `registerUser` siempre asigna `user`. Hoy se hace a mano en la DB.
 
 ### Seguridad
-5. `POST /`, `PUT /:id` y `DELETE /:id` de servicios sin `authenticateToken` ni `checkRole`. `api.http` los comenta como "Protegido por Token Admin", pero la ruta no lo está.
+5. ✅ *Resuelto (2026-12-13).* Texto original: `POST /`, `PUT /:id` y `DELETE /:id` de servicios sin `authenticateToken` ni `checkRole`. `api.http` los comenta como "Protegido por Token Admin", pero la ruta no lo está.
 6. `docker-compose.yml` tiene la contraseña de la DB escrita en el archivo y está commiteada. Pasarla a variables de entorno. Si ese valor se usa en otro lado, cambiarlo.
 7. `api.http` guarda un JWT real y contraseñas de prueba. El token ya venció, pero conviene no commitear tokens.
 8. `authenticateToken` responde 403 cuando el token es inválido o vencido; lo correcto es 401. Los 403 son para "autenticado pero sin permiso".

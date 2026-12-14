@@ -57,7 +57,7 @@ Cada archivo define un `Router` y asocia **método + ruta → cadena de middlewa
   - `GET /admin/dashboard`: requiere token y `checkRole([ROLES.admin])`; es una ruta de prueba.
 - **`service.routes.ts`** (montado en `/api/services`):
   - `GET /` (servicios activos) y `GET /:id`: públicas.
-  - `POST /`, `PUT /:id`, `DELETE /:id` (baja lógica): **hoy sin protección**.
+  - `POST /`, `PUT /:id`, `DELETE /:id` (baja lógica): con token y `checkRole([ROLES.admin])`.
   - `GET /inactive` y `PATCH /:id/reactivate`: con token y `checkRole([ROLES.admin])`.
   - `/inactive` va **antes** de `/:id` para que Express no tome la palabra "inactive" como un id.
 

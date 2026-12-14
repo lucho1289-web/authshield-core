@@ -117,6 +117,8 @@ authshield-core/
 > Foto tomada al armar este documento (2026-12-09). Si el código cambió, verificalo antes de darlo por cierto.
 >
 > **Ojo:** el relevamiento posterior del código (ver [docs/ESTADO-Y-PLAN.md](docs/ESTADO-Y-PLAN.md)) encontró diferencias con lo de abajo: `init-db.ts` no compila y define `services` con `intern_id` (el código usa `id`); en la DB real los roles son `user`=1 y `admin`=2 (el rol 1 NO es admin, y `checkRole([1])` deja pasar a todo usuario registrado; no hay ningún admin creado); no existe `barber_services`; los errores de negocio devuelven 500 en vez de 404/409; y `tsc` no pasa (el proyecto corre solo con `tsx`). **Los turnos deben llevar `barber_id`.** Leé ese documento antes de planificar trabajo nuevo y mantenelo actualizado. La referencia de qué es cada archivo, tabla y rol está en [docs/GUIA-DEL-PROYECTO.md](docs/GUIA-DEL-PROYECTO.md): actualizala cuando se agregue o cambie algo. El tablero de tareas es [docs/ROADMAP.md](docs/ROADMAP.md): al cerrar cada tarea, tildala, sumá una línea a la bitácora y regenerá la vista visual con `node docs/build-roadmap.js` (genera `docs/roadmap.html`).
+>
+> **Actualización 2026-12-13:** ya están resueltos `init-db.ts`, los roles (`ROLES`, con un admin creado) y la protección de `POST/PUT/DELETE` de servicios. Los bloques de rutas de abajo son la foto vieja.
 
 **Tabla `services`:** `id` (integer, PK), `name` (varchar), `description` (text), `price` (numeric, devuelto como string, ej. `"15000.00"`), `duration_minutes` (integer, ej. 20, 45, 60), `is_active` (boolean, borrado lógico).
 
