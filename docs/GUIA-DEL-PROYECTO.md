@@ -54,11 +54,11 @@ Cada archivo define un `Router` y asocia **método + ruta → cadena de middlewa
 - **`user.routes.ts`** (montado en `/api/users`):
   - `POST /register` y `POST /login`: públicas, validan el cuerpo con zod.
   - `GET /me`: requiere token; devuelve los datos del token.
-  - `GET /admin/dashboard`: requiere token y `checkRole([1])`; es una ruta de prueba.
+  - `GET /admin/dashboard`: requiere token y `checkRole([ROLES.admin])`; es una ruta de prueba.
 - **`service.routes.ts`** (montado en `/api/services`):
   - `GET /` (servicios activos) y `GET /:id`: públicas.
   - `POST /`, `PUT /:id`, `DELETE /:id` (baja lógica): **hoy sin protección**.
-  - `GET /inactive` y `PATCH /:id/reactivate`: con token y `checkRole([1])`.
+  - `GET /inactive` y `PATCH /:id/reactivate`: con token y `checkRole([ROLES.admin])`.
   - `/inactive` va **antes** de `/:id` para que Express no tome la palabra "inactive" como un id.
 
 ### `src/middlewares/` (filtros que corren antes del controller)
@@ -140,8 +140,8 @@ Hay 6 servicios; 1 activo.
 
 1. Al registrarse, todo usuario recibe el rol `user` (id 1).
 2. Al loguear, el JWT lleva `role_id`.
-3. `checkRole([1])` deja pasar a quien tenga `role_id = 1`.
-4. **El problema:** el 1 es `user`, así que las rutas "de admin" las puede usar cualquiera con cuenta. El rol `admin` (2) existe pero no hay ningún usuario con ese rol y ninguna ruta lo exige. No hay forma de crear un admin desde la API; hoy se haría cambiando `role_id` a mano en la base.
+3. `checkRole([ROLES.admin])` deja pasar solo a quien tenga `role_id = 2` (los ids están en `src/config/roles.ts`).
+4. **Estado (2026-12-13):** resuelto el hueco; un usuario común recibe 403 en las rutas de admin. Pendiente: todavía no hay ningún admin ni forma de crear uno desde la API (hoy se haría cambiando `role_id` a mano en la base, y hay que volver a loguearse para que el token tome el rol nuevo).
 
 ## 7. Qué pasa en un login (de punta a punta)
 

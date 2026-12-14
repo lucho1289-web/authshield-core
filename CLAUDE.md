@@ -8,7 +8,7 @@ Leé este archivo completo antes de responder. Contiene el contexto funcional, l
 - **Roles:**
   - **Admin / Dueño / Barbero:** gestiona el catálogo de servicios (crear, editar, baja lógica, ver inactivos, reactivar) y la agenda general de turnos. En la DB real es el rol `admin` (**id 2**). Decisión (2026-12-11): los dos dueños son `admin` y además cortan el pelo; **no existe ni se va a crear el rol `barber`**. "Ser barbero" = tener servicios/horarios asignados.
   - **Cliente:** consulta servicios activos, se registra/autentica y reserva o gestiona sus propios turnos. En la DB real es el rol `user` (**id 1**), el que reciben todos los registros nuevos.
-  - Ojo: el código hoy usa `checkRole([1])` para rutas de admin (error conocido, etapa 1 del roadmap). Los ids de rol van a pasar a constantes.
+  - Los ids de rol viven en `src/config/roles.ts`; las rutas de admin usan `checkRole([ROLES.admin])` (nunca números sueltos).
 - **Doble objetivo:**
   1. Producto real, seguro y funcional, listo para conectarse a un frontend.
   2. Consolidar arquitectura backend, TypeScript, Express y SQL relacional puro (sin ORM), escribiendo cada línea de forma consciente.

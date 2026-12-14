@@ -26,7 +26,7 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 
 ## Etapa 1 — Cimientos
 - [x] 👤 Arreglar `init-db.ts` — 2026-12-11: template literal cerrado, `services` con `id` y `name` VARCHAR(50) UNIQUE, seed de roles con ids fijos + `setval`. Probado en una base temporal vacía (creó las 7 tablas, `user`=1 y `admin`=2, un rol nuevo sin id recibió el 3, segunda corrida sin errores). `created_at` queda en el script (la base real no lo tiene; se agrega con `ALTER TABLE` cuando haga falta)
-- [ ] 👤 Definir roles en constantes (solo `user` y `admin`; los dueños son admin y barberos a la vez) y alinear seed, `checkRole` y documentación
+- [x] 👤 Definir roles en constantes (solo `user` y `admin`; los dueños son admin y barberos a la vez) y alinear seed, `checkRole` y documentación — 2026-12-13: probado, un usuario común recibe 403 en las rutas de admin
 - [ ] 👤 Forma de crear un admin/barbero (seed o endpoint)
 - [ ] 👤 `AppError` con status HTTP; `errorMiddleware` lo respeta (404, 409, 401)
 - [ ] 👤 Servicios: "no encontrado" → 404, "ya existe" → 409; validar `id` numérico
@@ -95,6 +95,7 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 | 2026-12-11 | Cuarta decisión: solo roles `user` y `admin` (los dos dueños son admin y cortan el pelo); no se crea el rol `barber`. Lucho escribió el objeto `ROLES` en `src/config/roles.ts` (`user`:1, `admin`:2). |
 | 2026-12-11 | Lucho arregló el seed de `init-db.ts` (ids fijos + `setval`) y cerró el template literal; se decidió alinear el script al código (`services.id`) y Claude hizo ese cambio (PK y FK de `barber_services`). Falta probar el script en una base temporal. |
 | 2026-12-11 | `init-db.ts` probado en una base temporal (`authshield_scratch`, ya borrada): crea las 7 tablas, `roles` = `user`(1)/`admin`(2), el contador sigue bien (un rol sin id recibió el 3) y el script se puede correr dos veces. `services.name` ahora VARCHAR(50) UNIQUE. La base real no se tocó. |
+| 2026-12-13 | Lucho reemplazó `checkRole([1])` por `checkRole([ROLES.admin])` en las 3 rutas. Probado con usuario común: dashboard e inactivos dan 403. Todavía no hay ningún admin creado. |
 
 ### Resultados de la prueba del 2026-12-10
 | Request | Esperado | Real |
