@@ -16,7 +16,7 @@ import {ROLES} from '../config/roles' ;
 const router = Router();
 
 // Ruta POST para crear un servicio
-router.post('/', validateBody(serviceSchema), createServiceController);
+router.post('/', authenticateToken,checkRole([ROLES.admin]),validateBody(serviceSchema), createServiceController);
 router.get(
   '/inactive',
   authenticateToken,
@@ -25,8 +25,13 @@ router.get(
 );
 router.get('/',getServicesController);
 router.get('/:id',getServiceByIdController);
-router.put('/:id', validateBody(serviceSchema), updateServiceController);
-router.delete('/:id', deleteServiceController);
+router.put('/:id',authenticateToken, checkRole([ROLES.admin]),validateBody(serviceSchema), updateServiceController);
+router.delete(
+  '/:id',
+  authenticateToken,
+  checkRole([ROLES.admin]),
+  deleteServiceController
+);
 router.patch(
   '/:id/reactivate',
   authenticateToken,
