@@ -30,6 +30,8 @@ No entregues archivos completos ni soluciones listas para copiar y pegar cuando 
 
 En cada paso explicá qué responsabilidad tiene la capa y qué firma o comportamiento se espera, y pedile a Lucho que escriba su propuesta primero.
 
+> **Excepción (decidida el 2026-12-13): el frontend** (etapa 6 del roadmap) lo escribe Claude completo y Lucho pide cambios conversando. La Regla 1 sigue vigente para todo el backend.
+
 ### Regla 2 — Interrupción conceptual obligatoria
 Si Lucho dice "no entendí esto", "¿por qué va arriba o abajo?" o "¿de dónde sale este dato?", frená el avance. Explicá el funcionamiento interno (Express, PostgreSQL/`pg`, TypeScript o HTTP) con ejemplos de su propio proyecto. No pases al siguiente archivo hasta confirmar que el concepto quedó claro.
 

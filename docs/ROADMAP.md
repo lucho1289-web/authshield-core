@@ -4,7 +4,7 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 
 **Leyenda:** `[ ]` pendiente · `[~]` en curso · `[x]` hecho · 👤 lo escribe Lucho · 🤖 mecánico, lo puede hacer Claude · `⚖N` peso por complejidad (1 muy chica, 2 chica, 3 mediana, 5 grande, 8 muy grande). El avance se calcula sobre la suma de pesos, no sobre la cantidad de tareas. Los pesos son una estimación: se corrigen si una tarea resulta más fácil o más difícil
 
-**Ritmo de referencia:** 1 sesión ≈ 2–3 h. **MVP estimado:** 18–25 sesiones. **Completo:** 24–34 (reajustado el 2026-12-10, al cerrar la etapa 0).
+**Ritmo de referencia:** 1 sesión ≈ 2–3 h. **MVP estimado:** 18–25 sesiones. **Completo:** 24–34 de backend (reajustado el 2026-12-10, al cerrar la etapa 0) más 4–7 de frontend: 28–41 en total.
 
 | Etapa | Sesiones est. | Estado |
 |---|---|---|
@@ -14,6 +14,7 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 | 3. Barberos y disponibilidad | 4–6 | `[ ]` |
 | 4. Endurecer auth | 3–5 | `[ ]` |
 | 5. Entrega | 3–4 | `[ ]` |
+| 6. Frontend | 4–7 | `[ ]` |
 
 ---
 
@@ -69,6 +70,16 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 - [ ] 🤖 ⚖2 Dockerfile de la API y README
 - [ ] 👤 ⚖5 Despliegue
 
+## Etapa 6 — Frontend (se hace después de la etapa 3)
+- [ ] 👤 ⚖2 Definir pantallas y estilo (primero celular)
+- [ ] 🤖 ⚖2 Proyecto base del frontend y conexión con la API (CORS, token, 401 → login)
+- [ ] 🤖 ⚖3 Registro, login y catálogo de servicios
+- [ ] 🤖 ⚖5 Cliente: reservar turno, ver y cancelar los propios
+- [ ] 🤖 ⚖5 Dueños: agenda y cambio de estados
+- [ ] 🤖 ⚖3 Dueños: gestión de servicios y horarios
+- [ ] 👤 ⚖3 Probar en el teléfono y pedir ajustes
+- [ ] 🤖 ⚖2 Publicar el frontend
+
 ---
 
 ## Decisiones abiertas
@@ -83,6 +94,7 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 2. **Roles en el código mediante constantes** que traducen nombre → id (el token sigue llevando `role_id`). La constante tiene que coincidir con la tabla `roles`. — 2026-12-11
 3. **Hay al menos 2 barberos: los dos dueños, que también administran.** Por lo tanto los turnos llevan `barber_id` y la etapa 3 es necesaria. "Ser barbero" se modela como tener servicios y horarios asignados, no como un rol aparte que excluya al de admin. — 2026-12-11
 4. **Solo existen los roles `user` y `admin`.** Los dos dueños son `admin` y además cortan el pelo; no hay empleados que no sean dueños, así que **no se crea el rol `barber`** (se saca de `roles.ts` y del seed). `appointments.barber_id` y `barber_services` apuntan a usuarios con rol `admin`; el service de turnos tiene que validarlo. Si algún día entra un empleado, se agrega el rol entonces. — 2026-12-11
+5. **El proyecto incluye frontend y lo escribe Claude**, ajustándolo según lo que pida Lucho. El backend lo sigue escribiendo Lucho. Se hace después de la etapa 3. — 2026-12-13
 
 ## Bitácora
 | Fecha | Qué se hizo |
@@ -99,6 +111,7 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 | 2026-12-13 | Primer admin creado por SQL (`UPDATE users SET role_id=2 WHERE user_name=...`) sobre `lucianoooo_dev`. Probado con su token: dashboard e inactivos dan 200. Pendiente dejar este paso escrito en el README. |
 | 2026-12-13 | Lucho protegió `POST`, `PUT` y `DELETE` de servicios. Probado: sin token 401 en las tres; como admin crear 201, actualizar 200, borrar 200 (servicio de prueba id 13, quedó inactivo). |
 | 2026-12-13 | Token inválido o vencido pasa de 403 a 401 en `authenticateToken`. Probado. |
+| 2026-12-13 | Se suma la etapa 6 (frontend) al roadmap; el total de puntos sube, así que el porcentaje global baja sin que se haya perdido avance. |
 
 ### Resultados de la prueba del 2026-12-10
 | Request | Esperado | Real |
