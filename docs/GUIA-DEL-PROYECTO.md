@@ -62,7 +62,7 @@ Cada archivo define un `Router` y asocia **método + ruta → cadena de middlewa
   - `/inactive` va **antes** de `/:id` para que Express no tome la palabra "inactive" como un id.
 
 ### `src/middlewares/` (filtros que corren antes del controller)
-- **`auth.middleware.ts` → `authenticateToken`**: lee el header `Authorization: Bearer <token>`, verifica la firma con `JWT_SECRET` y guarda el contenido del token en `req.user`. Sin header responde 401; token inválido o vencido responde 403.
+- **`auth.middleware.ts` → `authenticateToken`**: lee el header `Authorization: Bearer <token>`, verifica la firma con `JWT_SECRET` y guarda el contenido del token en `req.user`. Sin header responde 401; token inválido o vencido responde 401.
 - **`role.middleware.ts` → `checkRole([ids])`**: toma `req.user.role_id` y deja pasar solo si está en la lista; si no, 403. Hay que usarlo *después* de `authenticateToken`.
 - **`validate.middleware.ts` → `validateBody(schema)`**: valida `req.body` contra un esquema de zod; si falla, responde 400 con el detalle.
 - **`error.middleware.ts` → `errorMiddleware`**: el "atrapa todo" final. Recibe lo que los controllers mandan con `next(error)`. Si es un error de zod responde 400; **cualquier otro error responde 500** (por eso hoy "no encontrado" da 500 en vez de 404).
@@ -141,7 +141,7 @@ Hay 6 servicios; 1 activo.
 1. Al registrarse, todo usuario recibe el rol `user` (id 1).
 2. Al loguear, el JWT lleva `role_id`.
 3. `checkRole([ROLES.admin])` deja pasar solo a quien tenga `role_id = 2` (los ids están en `src/config/roles.ts`).
-4. **Estado (2026-12-13):** resuelto el hueco; un usuario común recibe 403 en las rutas de admin. Pendiente: todavía no hay ningún admin ni forma de crear uno desde la API (hoy se haría cambiando `role_id` a mano en la base, y hay que volver a loguearse para que el token tome el rol nuevo).
+4. **Estado (2026-12-13):** resuelto el hueco; un usuario común recibe 403 en las rutas de admin. El primer admin (`lucianoooo_dev`) se creó con un `UPDATE` de `role_id` en la base; no hay forma de crear admins desde la API. Tras cambiar un rol hay que volver a loguearse para que el token lo tome.
 
 ## 7. Qué pasa en un login (de punta a punta)
 

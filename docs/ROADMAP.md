@@ -32,7 +32,7 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 - [ ] 👤 ⚖2 Servicios: "no encontrado" → 404, "ya existe" → 409; validar `id` numérico
 - [ ] 👤 ⚖1 Register: email/usuario duplicado → 409
 - [x] 👤 ⚖2 Proteger `POST/PUT/DELETE` de servicios (`authenticateToken` + `checkRole`) — 2026-12-13: probado, 401 sin token; 201/200/200 como admin
-- [ ] 👤 ⚖1 `authenticateToken`: token inválido/vencido → 401
+- [x] 👤 ⚖1 `authenticateToken`: token inválido/vencido → 401 — 2026-12-13: probado, token roto da 401 y el válido 200
 - [ ] 👤 ⚖1 Sacar la contraseña de `docker-compose.yml` (variables de entorno); completar `.env.example` (`JWT_SECRET`, `PORT`)
 - [ ] 👤 ⚖2 Migrar a zod 4 (`required_error` → `error`, `.errors` → `.issues`)
 - [ ] 🤖 ⚖1 Dejar `tsc --noEmit` limpio (`import type` masivos, `@types/pg`, ajuste de `tsconfig`) y agregar script `typecheck`
@@ -98,6 +98,7 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 | 2026-12-13 | Lucho reemplazó `checkRole([1])` por `checkRole([ROLES.admin])` en las 3 rutas. Probado con usuario común: dashboard e inactivos dan 403. Todavía no hay ningún admin creado. |
 | 2026-12-13 | Primer admin creado por SQL (`UPDATE users SET role_id=2 WHERE user_name=...`) sobre `lucianoooo_dev`. Probado con su token: dashboard e inactivos dan 200. Pendiente dejar este paso escrito en el README. |
 | 2026-12-13 | Lucho protegió `POST`, `PUT` y `DELETE` de servicios. Probado: sin token 401 en las tres; como admin crear 201, actualizar 200, borrar 200 (servicio de prueba id 13, quedó inactivo). |
+| 2026-12-13 | Token inválido o vencido pasa de 403 a 401 en `authenticateToken`. Probado. |
 
 ### Resultados de la prueba del 2026-12-10
 | Request | Esperado | Real |
