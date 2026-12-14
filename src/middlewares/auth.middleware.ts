@@ -22,6 +22,6 @@ export const authenticateToken = (req: Request, res: Response, next: NextFunctio
     // 5. ¡Abrimos la puerta para que pase al controlador!
     next();
   } catch (error) {
-    return res.status(403).json({ error: 'El token es inválido o expiró' });
+    return res.status(401).json({ error: 'El token es inválido o expiró' });
   }
 };
