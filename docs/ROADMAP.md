@@ -29,8 +29,8 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 - [x] 👤 ⚖3 Arreglar `init-db.ts` — 2026-12-11: template literal cerrado, `services` con `id` y `name` VARCHAR(50) UNIQUE, seed de roles con ids fijos + `setval`. Probado en una base temporal vacía (creó las 7 tablas, `user`=1 y `admin`=2, un rol nuevo sin id recibió el 3, segunda corrida sin errores). `created_at` queda en el script (la base real no lo tiene; se agrega con `ALTER TABLE` cuando haga falta)
 - [x] 👤 ⚖3 Definir roles en constantes (solo `user` y `admin`; los dueños son admin y barberos a la vez) y alinear seed, `checkRole` y documentación — 2026-12-13: probado, un usuario común recibe 403 en las rutas de admin
 - [ ] 👤 ⚖1 Forma de crear un admin/barbero (seed o endpoint)
-- [ ] 👤 ⚖3 `AppError` con status HTTP; `errorMiddleware` lo respeta (404, 409, 401)
-- [ ] 👤 ⚖2 Servicios: "no encontrado" → 404, "ya existe" → 409; validar `id` numérico
+- [x] 👤 ⚖3 `AppError` con status HTTP; `errorMiddleware` lo respeta (404, 409, 401) — 2026-12-21: clase `AppError` (src/errors/app.error.ts) y `errorMiddleware` que la respeta
+- [~] 👤 ⚖2 Servicios: "no encontrado" → 404, "ya existe" → 409; validar `id` numérico — 2026-12-21: 404 y 409 probados (get, put, delete, reactivate y create). Falta validar `id` numérico: `GET /api/services/abc` todavía da 500
 - [ ] 👤 ⚖1 Register: email/usuario duplicado → 409
 - [x] 👤 ⚖2 Proteger `POST/PUT/DELETE` de servicios (`authenticateToken` + `checkRole`) — 2026-12-13: probado, 401 sin token; 201/200/200 como admin
 - [x] 👤 ⚖1 `authenticateToken`: token inválido/vencido → 401 — 2026-12-13: probado, token roto da 401 y el válido 200
@@ -112,6 +112,7 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 | 2026-12-13 | Lucho protegió `POST`, `PUT` y `DELETE` de servicios. Probado: sin token 401 en las tres; como admin crear 201, actualizar 200, borrar 200 (servicio de prueba id 13, quedó inactivo). |
 | 2026-12-13 | Token inválido o vencido pasa de 403 a 401 en `authenticateToken`. Probado. |
 | 2026-12-13 | Se suma la etapa 6 (frontend) al roadmap; el total de puntos sube, así que el porcentaje global baja sin que se haya perdido avance. |
+| 2026-12-21 | Lucho escribió `AppError` y el `errorMiddleware` que la lee; Claude reemplazó los 6 `throw new Error` de `service.service.ts` por `AppError` (404 y 409). Probado con la API real: no existe → 404 (GET, PUT, DELETE, PATCH), nombre repetido activo e inactivo → 409. `GET /services/abc` sigue dando 500. |
 
 ### Resultados de la prueba del 2026-12-10
 | Request | Esperado | Real |
