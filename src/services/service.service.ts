@@ -1,5 +1,6 @@
 import { CreateServiceDTO, Service } from '../types/service.types';
 import * as serviceRepository from '../repositories/service.repository';
+import { AppError } from '../errors/app.error';
 
 export const createService = async (data: CreateServiceDTO): Promise<Service> => {
   // 1. Buscamos si el nombre ya existe en la base de datos (activo o inactivo)
@@ -8,10 +9,11 @@ export const createService = async (data: CreateServiceDTO): Promise<Service> =>
   // 2. Si existe, evaluamos su estado para lanzar el error correspondiente
   if (existingService) {
     if (existingService.is_active) {
-      throw new Error('Ya existe un servicio activo con este nombre');
+      throw new AppError('Ya existe un servicio activo con este nombre', 409);
     } else {
-      throw new Error(
-        'Este servicio ya existe en la lista de inactivos. Podés reactivarlo desde la sección de inactivos.'
+      throw new AppError(
+        'Este servicio ya existe en la lista de inactivos. Podés reactivarlo desde la sección de inactivos.',
+        409
       );
     }
   }
@@ -29,7 +31,7 @@ export const getServiceById = async (id: number): Promise<Service> => {
   const foundservice = await serviceRepository.getServiceById(id);
 
   if (!foundservice) {
-    throw new Error('Servicio no encontrado');
+    throw new AppError('Servicio no encontrado', 404);
   }
 
   return foundservice;
@@ -38,7 +40,7 @@ export const updateService=async(id:number,data:Service):Promise<Service>=>
  {	
 	const updatesrvc=await serviceRepository.updateService(id,data);
 	if (!updatesrvc){
-	 throw new Error('Servicio no encontrado');
+	 throw new AppError('Servicio no encontrado', 404);
 	}
 	return(updatesrvc)
  }
@@ -48,7 +50,7 @@ export const deleteService=async(id:number):Promise<Service>=>
 	const deletesrvc=await serviceRepository.deleteService(id);
 	if (!deletesrvc)
 	{
-	 throw new Error('Servicio no encontrado');
+	 throw new AppError('Servicio no encontrado', 404);
 	}
 	return(deletesrvc);
 }
@@ -59,7 +61,7 @@ export const reactivateService=async(id:number):Promise<Service>=>
 	const reactivatedService=await serviceRepository.reactivateService(id);	
 	if (!reactivatedService)
 	{
-	 throw new Error('Servicio no encontrado');
+	 throw new AppError('Servicio no encontrado', 404);
 	}
 	return(reactivatedService);
 	
