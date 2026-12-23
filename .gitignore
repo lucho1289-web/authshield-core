@@ -1,2 +1,21 @@
+# Secretos
 .env
+.env.*
+!.env.example
+
+# Dependencias y builds
 node_modules/
+dist/
+build/
+
+# Logs
+*.log
+logs/
+
+# Dumps de la base (tienen emails y hashes de contraseñas)
+backups/
+*.dump
+*.sql
+
+# Config personal de Claude Code
+.claude/settings.local.json

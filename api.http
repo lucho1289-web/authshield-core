@@ -1,10 +1,12 @@
 @hostname = localhost
 @port = 3000
 @baseUrl = http://{{hostname}}:{{port}}
-@authToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwdWJsaWNfaWQiOiI5Mzc3YWFiMS0zMzVjLTRhYTItODUxZC05ZjJiNDNlMDMxYjAiLCJ1c2VyX25hbWUiOiJsdWNpYW5vX2RldiIsInJvbGVfaWQiOjEsImlhdCI6MTc4NTg3MTg5MCwiZXhwIjoxNzg1ODc5MDkwfQ.lC_4RoAvbML4h0-aK2ysba1LluaS0Fub7Cj9K3-UyQM
+# El token sale solo de la respuesta del login: ejecutá "3. Iniciar sesión" primero.
+@authToken = {{login.response.body.$.token}}
 
 ### ==============================================
 ### MÓDULO 1: AUTENTICACIÓN Y USUARIOS
+### La contraseña de prueba se lee de TEST_USER_PASSWORD en .env
 ### ==============================================
 
 ### 1. Registrar usuario nuevo
@@ -14,7 +16,7 @@ Content-Type: application/json
 {
   "user_name": "lucianoooo_dev",
   "email": "luciano.test4@gmail.com",
-  "password": "BocaCampeon2026!"
+  "password": "{{$dotenv TEST_USER_PASSWORD}}"
 }
 
 ### 2. Test Registro fallido (Validación Zod -> Debería dar 400)
@@ -25,13 +27,14 @@ Content-Type: application/json
   "email": "email-mal-escrito"
 }
 
-### 3. Iniciar sesión (Login -> Copiar token generado)
+### 3. Iniciar sesión (guarda el token para las demás requests)
+# @name login
 POST {{baseUrl}}/api/users/login
 Content-Type: application/json
 
 {
-  "email": "luciano.test@gmail.com",
-  "password": "BocaCampeon2026!"
+  "email": "luciano.test4@gmail.com",
+  "password": "{{$dotenv TEST_USER_PASSWORD}}"
 }
 
 ### 4. Petición sin cabecera (Debería dar 401 Unauthorized)
@@ -65,29 +68,34 @@ Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
 {
-  "name": "Perfilado  Expres",
+  "name": "Prueba Admin",
   "description": "Arreglo  de barba",
   "price": 6000,
   "duration_minutes": 20
 }
 
 ### 5. Actualizar un servicio existente (ID 1)
-PUT {{baseUrl}}/api/services/9
+PUT {{baseUrl}}/api/services/13
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
 {
-  "name": "Corte de pelito, barba y perfilado VIP",
+  "name": "Prueba admin 2",
   "description": "Servicio completo vip con lavado incluido",
   "price": 15000,
   "duration_minutes": 60
 }
 
 ### 6. Dar de baja un servicio (ID 1)
-DELETE {{baseUrl}}/api/services/12
+DELETE {{baseUrl}}/api/services/13
 Authorization: Bearer {{authToken}}
 
 
 ### Reactivar un servicio inactivo (ID 10)
 PATCH {{baseUrl}}/api/services/12/reactivate
 Authorization: Bearer {{authToken}}
+
+
+### Listar servicios inactivos
+GET {{baseUrl}}/api/services/inactive
+Authorization: Bearer {{authToken}} 

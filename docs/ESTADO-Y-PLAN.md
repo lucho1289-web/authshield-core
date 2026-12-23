@@ -38,10 +38,10 @@ Columnas de `users` que existen y todavía no se usan: `email_verified`, `blocke
 
 ### Seguridad
 5. ✅ *Resuelto (2026-12-13).* Texto original: `POST /`, `PUT /:id` y `DELETE /:id` de servicios sin `authenticateToken` ni `checkRole`. `api.http` los comenta como "Protegido por Token Admin", pero la ruta no lo está.
-6. `docker-compose.yml` tiene la contraseña de la DB escrita en el archivo y está commiteada. Pasarla a variables de entorno. Si ese valor se usa en otro lado, cambiarlo.
-7. `api.http` guarda un JWT real y contraseñas de prueba. El token ya venció, pero conviene no commitear tokens.
+6. ✅ *Resuelto (2026-12-23); la clave vieja sigue en el historial del repo, que es público.* Texto original: `docker-compose.yml` tiene la contraseña de la DB escrita en el archivo y está commiteada. Pasarla a variables de entorno. Si ese valor se usa en otro lado, cambiarlo.
+7. ✅ *Resuelto (2026-12-23).* Texto original: `api.http` guarda un JWT real y contraseñas de prueba. El token ya venció, pero conviene no commitear tokens.
 8. `authenticateToken` responde 403 cuando el token es inválido o vencido; lo correcto es 401. Los 403 son para "autenticado pero sin permiso".
-9. `.env.example` no incluye `JWT_SECRET` ni `PORT`, y `env.ts` exige `JWT_SECRET`. Un clon nuevo no arranca sin adivinarlo.
+9. ✅ *Resuelto (2026-12-23).* Texto original: `.env.example` no incluye `JWT_SECRET` ni `PORT`, y `env.ts` exige `JWT_SECRET`. Un clon nuevo no arranca sin adivinarlo.
 
 ### Calidad y robustez
 10. **Los errores de negocio siempre dan 500.** `errorMiddleware` solo distingue `ZodError`; todo lo demás es 500. Entonces "Servicio no encontrado" devuelve 500 (no 404) y "ya existe un servicio activo" también (debería ser 409). La definición de terminado exige 404/409, así que Servicios no está realmente cerrado. Falta una clase de error con código HTTP.
@@ -50,7 +50,7 @@ Columnas de `users` que existen y todavía no se usan: `email_verified`, `blocke
 13. **`tsc` falla (156 errores sin contar `init-db.ts`).** El proyecto corre solo porque `tsx` no verifica tipos. La mayoría viene de la configuración: `verbatimModuleSyntax` con `"type": "commonjs"` es incompatible con los `import ... from` normales. Además faltan `@types/pg` y hay un par de errores reales de tipos (`JWT_SECRET`, retornos). "Compila" de la definición de terminado hoy no se está chequeando.
 14. `updateService` no valida que el nombre nuevo no choque con otro servicio. `reactivateService` no verifica que el servicio exista antes de reactivar (devuelve null y se traduce en 500).
 15. `getServiceById` con `id` no numérico (`/api/services/abc`) hace `Number('abc')` = `NaN` y llega a la DB.
-16. Sin tests, sin script `start`/`build`, sin README.
+16. Sin tests, sin script `start`/`build`. (README: hecho el 2026-12-23.)
 
 ### Diferencias con el documento de contexto
 - El documento habla de 2 roles; el código y el esquema tienen 3 (`user`, `admin`, `barber`) y una tabla de barberos-servicios. **Los turnos tienen que ser por barbero** (`barber_id`), porque la superposición se valida por barbero, no global. El documento omitía este campo.

@@ -5,11 +5,11 @@ services:
     image: postgres:16-alpine
     container_name: authshield_postgres_container
     environment:
-      POSTGRES_USER: authshield_admin
-      POSTGRES_PASSWORD: sh13ld_P4ss_2026
-      POSTGRES_DB: authshield_db
+      POSTGRES_USER: ${DB_USER:?Falta DB_USER en .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+      POSTGRES_DB: ${DB_NAME:?Falta DB_NAME en .env}
     ports:
-      - "5433:5432"
+      - "${DB_PORT:-5433}:5432"
     volumes:
       - postgres_backend_data:/var/lib/postgresql/data
     restart: always

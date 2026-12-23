@@ -34,10 +34,10 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 - [ ] 👤 ⚖1 Register: email/usuario duplicado → 409
 - [x] 👤 ⚖2 Proteger `POST/PUT/DELETE` de servicios (`authenticateToken` + `checkRole`) — 2026-12-13: probado, 401 sin token; 201/200/200 como admin
 - [x] 👤 ⚖1 `authenticateToken`: token inválido/vencido → 401 — 2026-12-13: probado, token roto da 401 y el válido 200
-- [ ] 👤 ⚖1 Sacar la contraseña de `docker-compose.yml` (variables de entorno); completar `.env.example` (`JWT_SECRET`, `PORT`)
+- [x] 🤖 ⚖1 Sacar la contraseña de `docker-compose.yml` (variables de entorno); completar `.env.example` (`JWT_SECRET`, `PORT`) — 2026-12-23: lo hizo Claude, con OK de Lucho, al preparar la notebook
 - [ ] 👤 ⚖2 Migrar a zod 4 (`required_error` → `error`, `.errors` → `.issues`)
 - [ ] 🤖 ⚖1 Dejar `tsc --noEmit` limpio (`import type` masivos, `@types/pg`, ajuste de `tsconfig`) y agregar script `typecheck`
-- [ ] 🤖 ⚖1 Reordenar `api.http` y sacar tokens/contraseñas reales
+- [~] 🤖 ⚖1 Reordenar `api.http` y sacar tokens/contraseñas reales — 2026-12-23: token y contraseñas afuera (el token sale del login). Falta reordenarlo
 
 ## Etapa 2 — Turnos (núcleo)
 - [ ] 👤 ⚖3 Cerrar decisiones de diseño (ver abajo): `barber_id`, `end_time`, estados, zona horaria
@@ -67,7 +67,7 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 ## Etapa 5 — Entrega
 - [ ] 🤖 ⚖5 Andamiaje de tests de integración; 👤 escribir los casos críticos
 - [ ] 👤 ⚖2 Scripts `build` / `start`
-- [ ] 🤖 ⚖2 Dockerfile de la API y README
+- [~] 🤖 ⚖2 Dockerfile de la API y README — 2026-12-23: README hecho; falta el Dockerfile
 - [ ] 👤 ⚖5 Despliegue
 
 ## Etapa 6 — Frontend (se hace después de la etapa 3)
@@ -113,6 +113,7 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 | 2026-12-13 | Token inválido o vencido pasa de 403 a 401 en `authenticateToken`. Probado. |
 | 2026-12-13 | Se suma la etapa 6 (frontend) al roadmap; el total de puntos sube, así que el porcentaje global baja sin que se haya perdido avance. |
 | 2026-12-21 | Lucho escribió `AppError` y el `errorMiddleware` que la lee; Claude reemplazó los 6 `throw new Error` de `service.service.ts` por `AppError` (404 y 409). Probado con la API real: no existe → 404 (GET, PUT, DELETE, PATCH), nombre repetido activo e inactivo → 409. `GET /services/abc` sigue dando 500. |
+| 2026-12-23 | Proyecto preparado para trabajar desde la notebook (Claude): README, `sync.ps1`, scripts de backup/restore, `.env.example` completo y secretos fuera de `docker-compose.yml` y `api.http`. Las claves viejas siguen en el historial del repo, que es público: no reutilizarlas. |
 
 ### Resultados de la prueba del 2026-12-10
 | Request | Esperado | Real |

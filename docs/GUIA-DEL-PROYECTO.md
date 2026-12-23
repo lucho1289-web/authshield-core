@@ -10,15 +10,18 @@ Una API REST (un servidor que responde JSON por HTTP) para una barbería: los cl
 
 | Archivo | Para qué sirve |
 |---|---|
-| `package.json` | Lista de dependencias y scripts. Único script útil: `npm run dev` = `tsx watch src/app.ts` (arranca el servidor y lo reinicia al guardar). |
+| `package.json` | Lista de dependencias y scripts. `npm run dev` arranca el servidor y lo reinicia al guardar; `npm run db:init` crea las tablas (`src/init-db.ts`). |
 | `package-lock.json` | Versiones exactas instaladas. No se edita a mano. |
 | `node_modules/` | Las librerías descargadas. No se toca ni se commitea. |
 | `tsconfig.json` | Reglas de TypeScript (estrictas). Hoy `tsc` no pasa con esta config; el proyecto corre porque `tsx` no verifica tipos. |
-| `docker-compose.yml` | Define el contenedor de PostgreSQL 16: nombre `authshield_postgres_container`, base `authshield_db`, puerto de tu PC **5433** → 5432 del contenedor, y un volumen `postgres_backend_data` donde viven los datos. Se levanta con `docker compose up -d`. |
+| `docker-compose.yml` | Define el contenedor de PostgreSQL 16: nombre `authshield_postgres_container`, base `authshield_db`, puerto de tu PC **5433** → 5432 del contenedor, y un volumen `postgres_backend_data` donde viven los datos. Usuario, contraseña, base y puerto salen de `.env`. Se levanta con `docker compose up -d`. |
 | `.env` | Tus variables reales (host, puerto, usuario y clave de la DB, `JWT_SECRET`, `PORT`). **Secreto, no se commitea** (está en `.gitignore`). |
-| `.env.example` | Plantilla de `.env` para otra persona. Incompleta: le faltan `JWT_SECRET` y `PORT`. |
-| `.gitignore` | Le dice a Git que ignore `.env` y `node_modules/`. |
-| `api.http` | Tus pruebas manuales. Con la extensión REST Client de VS Code, cada bloque separado por `###` se ejecuta con un clic. Usa `{{baseUrl}}` y `{{authToken}}`. |
+| `.env.example` | Plantilla de `.env`, sin valores secretos. Se copia como `.env` en cada computadora. |
+| `.gitignore` | Le dice a Git que ignore `.env`, `node_modules/`, builds, logs y dumps de la base. |
+| `README.md` | Instalación desde cero y cómo trabajar desde dos computadoras. |
+| `sync.ps1` | Trae lo último de GitHub; con un mensaje, además commitea y sube. |
+| `scripts/` | `db-backup.ps1` y `db-restore.ps1`: copian y restauran los datos de la base. |
+| `api.http` | Tus pruebas manuales. Con la extensión REST Client de VS Code, cada bloque separado por `###` se ejecuta con un clic. Usa `{{baseUrl}}` y `{{authToken}}`, que sale solo de la respuesta del login. La contraseña de prueba se lee de `TEST_USER_PASSWORD` en `.env`. |
 | `CLAUDE.md` | Instrucciones y contexto que lee Claude Code en cada sesión. |
 | `docs/` | Esta documentación (ver §9). |
 
@@ -159,7 +162,7 @@ Hay 6 servicios; 1 activo.
 
 1. Abrir **Docker Desktop**.
 2. En la carpeta del proyecto: `docker compose up -d` (levanta Postgres).
-3. Tener un `.env` con las variables (ver `.env.example`, más `JWT_SECRET` y `PORT`). El puerto de la DB es **5433**.
+3. Tener un `.env` con las variables (ver `.env.example`). El puerto de la DB es **5433**.
 4. `npm run dev` (arranca el servidor en `http://localhost:3000`).
 5. Probar con `api.http`.
 
