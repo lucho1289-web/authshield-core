@@ -4,6 +4,8 @@
 | 2026-12-26 | Lucho migró schemas y `errorMiddleware` a zod 4. De la etapa 1 quedan solo las tareas de Claude (`tsc` y `api.http`). |
 | 2026-12-26 | Claude reordenó `api.http` y bajó los errores de `tsc` de 171 a 2. |
 | 2026-12-26 | Etapa 1 cerrada: `tsc` limpio. `npm audit` marca 5 vulnerabilidades en dependencias, arregladas el mismo día con `npm audit fix` (quedan 0; requests y `tsc` probados). |
+| 2026-12-26 | Diseño de turnos cerrado por Lucho (decisiones 6 a 8). |
+| 2026-12-26 | Lucho escribió la tabla `appointments`; `db:init` la creó junto con `barber_services`. |
 # authshield-core — Roadmap
 
 Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, commit). El detalle y los fundamentos de cada punto están en [ESTADO-Y-PLAN.md](ESTADO-Y-PLAN.md).
@@ -46,8 +48,8 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 - [x] 🤖 ⚖1 Reordenar `api.http` y sacar tokens/contraseñas reales — 2026-12-23: secretos afuera. 2026-12-26: reordenado, sin ids fijos; las 20 requests responden lo esperado
 
 ## Etapa 2 — Turnos (núcleo)
-- [ ] 👤 ⚖3 Cerrar decisiones de diseño (ver abajo): `barber_id`, `end_time`, estados, zona horaria
-- [ ] 👤 ⚖4 Tabla `appointments` en `init-db.ts` (con restricción de no superposición por barbero)
+- [x] 👤 ⚖3 Cerrar decisiones de diseño (ver abajo): `barber_id`, `end_time`, estados, zona horaria — 2026-12-26
+- [~] 👤 ⚖4 Tabla `appointments` en `init-db.ts` (con restricción de no superposición por barbero) — 2026-12-26: tabla creada y probada (claves foráneas y `CHECK`). Falta la restricción de no superposición
 - [ ] 👤 ⚖2 `appointment.schema.ts`
 - [ ] 👤 ⚖5 `appointment.repository.ts`
 - [ ] 👤 ⚖8 `appointment.service.ts` (servicio activo, no pasado, sin superposición, permisos por rol)
@@ -89,11 +91,10 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 ---
 
 ## Decisiones abiertas
-1. `end_time`: ¿guardado o calculado?
-2. Horarios libres: ¿grilla fija (cada 30 min) o según duración del servicio?
-3. ¿Anticipación máxima de reserva y plazo límite para cancelar?
-4. Identificador público en la API: `intern_id` o `public_id`.
-5. ¿Dónde se despliega?
+1. Horarios libres: ¿grilla fija (cada 30 min) o según duración del servicio?
+2. ¿Anticipación máxima de reserva y plazo límite para cancelar?
+3. Identificador público en la API: `intern_id` o `public_id`.
+4. ¿Dónde se despliega?
 
 ## Decisiones tomadas
 1. **Una sola barbería** (sin multi-tenant). Si aparece un segundo cliente, se migra agregando `barbershop_id`. — 2026-12-11
@@ -101,6 +102,9 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 3. **Hay al menos 2 barberos: los dos dueños, que también administran.** Por lo tanto los turnos llevan `barber_id` y la etapa 3 es necesaria. "Ser barbero" se modela como tener servicios y horarios asignados, no como un rol aparte que excluya al de admin. — 2026-12-11
 4. **Solo existen los roles `user` y `admin`.** Los dos dueños son `admin` y además cortan el pelo; no hay empleados que no sean dueños, así que **no se crea el rol `barber`** (se saca de `roles.ts` y del seed). `appointments.barber_id` y `barber_services` apuntan a usuarios con rol `admin`; el service de turnos tiene que validarlo. Si algún día entra un empleado, se agrega el rol entonces. — 2026-12-11
 5. **El proyecto incluye frontend y lo escribe Claude**, ajustándolo según lo que pida Lucho. El backend lo sigue escribiendo Lucho. Se hace después de la etapa 3. — 2026-12-13
+6. **Turnos:** el cliente elige el barbero. `end_time` se guarda, calculado con `services.duration_minutes` (hoy 60 para todos). Fechas en `TIMESTAMPTZ`; la API recibe la hora con zona (`-03:00`). — 2026-12-26
+7. **Estados del turno:** `reserved`, `completed`, `cancelled` (libera el horario), `no_show`. "Libre" no se guarda: es la ausencia de turno. El barbero marca `completed`/`no_show`. — 2026-12-26
+8. **Reserva:** se puede reservar hasta 10 minutos antes del horario. — 2026-12-26
 
 ## Bitácora
 | Fecha | Qué se hizo |

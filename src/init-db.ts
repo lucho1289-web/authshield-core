@@ -57,6 +57,9 @@ VALUES
   ('admin', 'Administrador con acceso total',2)
 ON CONFLICT ("name") DO NOTHING;
 SELECT setval(pg_get_serial_sequence('roles', 'intern_id'),(SELECT MAX("intern_id") FROM "roles") );
+
+
+
 -- 7. Tabla de Servicios de la Barbería
 CREATE TABLE IF NOT EXISTS "services" (
   "id" SERIAL PRIMARY KEY,
@@ -77,6 +80,23 @@ CREATE TABLE IF NOT EXISTS "barber_services" (
   CONSTRAINT fk_bs_service FOREIGN KEY ("service_id") REFERENCES "services" ("id") ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS "appointments"(
+  "id" SERIAL PRIMARY KEY,
+  "user_id" INTEGER NOT NULL,
+  "barber_id" INTEGER NOT NULL,
+  "service_id" INTEGER NOT NULL,
+  CONSTRAINT fk_userid FOREIGN KEY ("user_id") REFERENCES "users" (intern_id) ,
+  CONSTRAINT fk_barberid FOREIGN KEY ("barber_id") REFERENCES "users" ("intern_id"),
+  CONSTRAINT fk_serviceid FOREIGN KEY (service_id) REFERENCES "services" ("id"),  
+  "start_time" TIMESTAMPTZ NOT NULL,
+  "end_time" TIMESTAMPTZ NOT NULL,
+  "status" VARCHAR(50) NOT NULL DEFAULT 'reserved',
+  CHECK ("status" IN ('reserved','completed','no_show','cancelled')),
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CHECK("end_time">"start_time")
+  
+
+);
 `
 ;
 
