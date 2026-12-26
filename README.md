@@ -37,13 +37,13 @@ Si `db:init` no conecta, esperá unos segundos a que Postgres termine de arranca
 ### Crear el primer admin
 
 1. En `api.http`, ejecutá "1. Registrar usuario nuevo".
-2. Dale el rol admin (id 2):
+2. Dale el rol admin, con el email que usaste al registrarlo:
 
    ```powershell
-   docker compose exec authshield-db psql -U authshield_admin -d authshield_db -c "UPDATE users SET role_id = 2 WHERE user_name = 'lucianoooo_dev'"
+   npm run make-admin -- alguien@ejemplo.com
    ```
 
-   Tiene que responder `UPDATE 1`.
+   Tiene que responder `<usuario> ahora es admin`.
 3. Ejecutá "3. Iniciar sesión". Las demás requests toman el token de ahí. Vence a las 2 horas: volvé a ejecutar el login.
 
 La base nueva no tiene servicios. Los ids que aparecen en `api.http` (9, 12, 13) son de otra base: cambialos por los que te devuelva la API.

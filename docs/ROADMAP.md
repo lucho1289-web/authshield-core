@@ -1,5 +1,6 @@
 | 2026-12-26 | Lucho escribió `validateParams` y el schema del `id` y los puso en las rutas (Claude acomodó el orden en `put`). Probado: id inválido → 400, inexistente → 404, usuario común → 403. |
 | 2026-12-26 | Lucho resolvió el registro duplicado (email y usuario → 409). Quedó en la base local un usuario de prueba `prueba_registro`. |
+| 2026-12-26 | Creado `updateUserRoleByEmail` y el script `make-admin`: ya no hace falta SQL a mano para crear un admin. |
 # authshield-core — Roadmap
 
 Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, commit). El detalle y los fundamentos de cada punto están en [ESTADO-Y-PLAN.md](ESTADO-Y-PLAN.md).
@@ -30,7 +31,7 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 ## Etapa 1 — Cimientos
 - [x] 👤 ⚖3 Arreglar `init-db.ts` — 2026-12-11: template literal cerrado, `services` con `id` y `name` VARCHAR(50) UNIQUE, seed de roles con ids fijos + `setval`. Probado en una base temporal vacía (creó las 7 tablas, `user`=1 y `admin`=2, un rol nuevo sin id recibió el 3, segunda corrida sin errores). `created_at` queda en el script (la base real no lo tiene; se agrega con `ALTER TABLE` cuando haga falta)
 - [x] 👤 ⚖3 Definir roles en constantes (solo `user` y `admin`; los dueños son admin y barberos a la vez) y alinear seed, `checkRole` y documentación — 2026-12-13: probado, un usuario común recibe 403 en las rutas de admin
-- [ ] 👤 ⚖1 Forma de crear un admin/barbero (seed o endpoint)
+- [x] 👤 ⚖1 Forma de crear un admin/barbero (seed o endpoint) — 2026-12-26: script `npm run make-admin -- email` (lo escribió Lucho con guía; Claude completó el final a pedido). Probado
 - [x] 👤 ⚖3 `AppError` con status HTTP; `errorMiddleware` lo respeta (404, 409, 401) — 2026-12-21: clase `AppError` (src/errors/app.error.ts) y `errorMiddleware` que la respeta
 - [x] 👤 ⚖2 Servicios: "no encontrado" → 404, "ya existe" → 409; validar `id` numérico — 2026-12-21: 404 y 409 probados. 2026-12-26: `validateParams` + `paramsschema` en las 4 rutas con `:id`; `abc`, `0` y `2.5` → 400; sin permiso → 403
 - [x] 👤 ⚖1 Register: email/usuario duplicado → 409 — 2026-12-26: `getUserByName` + chequeos en `registerUser`; `register` pasa los errores con `next`. Probado: repetidos 409, registro nuevo 201

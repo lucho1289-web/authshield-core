@@ -45,3 +45,14 @@ export const getUserByName = async (user_name: string) => {
   }
   return result.rows[0];
 };
+
+export const updateUserRoleByEmail=async(email:string,role_id:number)=>{
+const query= 'UPDATE users SET role_id=$1 WHERE email=$2 RETURNING user_name,email,role_id'
+const values=[role_id,email];
+const result=await pool.query(query,values);
+
+if (result.rows.length === 0) {
+    return null;
+  }
+  return result.rows[0];
+}
