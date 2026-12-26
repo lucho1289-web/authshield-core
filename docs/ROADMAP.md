@@ -3,7 +3,7 @@
 | 2026-12-26 | Creado `updateUserRoleByEmail` y el script `make-admin`: ya no hace falta SQL a mano para crear un admin. |
 | 2026-12-26 | Lucho migró schemas y `errorMiddleware` a zod 4. De la etapa 1 quedan solo las tareas de Claude (`tsc` y `api.http`). |
 | 2026-12-26 | Claude reordenó `api.http` y bajó los errores de `tsc` de 171 a 2. |
-| 2026-12-26 | Etapa 1 cerrada: `tsc` limpio. `npm audit` marca 5 vulnerabilidades en dependencias, se arreglan con `npm audit fix` (pendiente). |
+| 2026-12-26 | Etapa 1 cerrada: `tsc` limpio. `npm audit` marca 5 vulnerabilidades en dependencias, arregladas el mismo día con `npm audit fix` (quedan 0; requests y `tsc` probados). |
 # authshield-core — Roadmap
 
 Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, commit). El detalle y los fundamentos de cada punto están en [ESTADO-Y-PLAN.md](ESTADO-Y-PLAN.md).
