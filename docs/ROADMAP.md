@@ -1,6 +1,7 @@
 | 2026-12-26 | Lucho escribió `validateParams` y el schema del `id` y los puso en las rutas (Claude acomodó el orden en `put`). Probado: id inválido → 400, inexistente → 404, usuario común → 403. |
 | 2026-12-26 | Lucho resolvió el registro duplicado (email y usuario → 409). Quedó en la base local un usuario de prueba `prueba_registro`. |
 | 2026-12-26 | Creado `updateUserRoleByEmail` y el script `make-admin`: ya no hace falta SQL a mano para crear un admin. |
+| 2026-12-26 | Lucho migró schemas y `errorMiddleware` a zod 4. De la etapa 1 quedan solo las tareas de Claude (`tsc` y `api.http`). |
 # authshield-core — Roadmap
 
 Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, commit). El detalle y los fundamentos de cada punto están en [ESTADO-Y-PLAN.md](ESTADO-Y-PLAN.md).
@@ -38,7 +39,7 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 - [x] 👤 ⚖2 Proteger `POST/PUT/DELETE` de servicios (`authenticateToken` + `checkRole`) — 2026-12-13: probado, 401 sin token; 201/200/200 como admin
 - [x] 👤 ⚖1 `authenticateToken`: token inválido/vencido → 401 — 2026-12-13: probado, token roto da 401 y el válido 200
 - [x] 🤖 ⚖1 Sacar la contraseña de `docker-compose.yml` (variables de entorno); completar `.env.example` (`JWT_SECRET`, `PORT`) — 2026-12-23: lo hizo Claude, con OK de Lucho, al preparar la notebook
-- [ ] 👤 ⚖2 Migrar a zod 4 (`required_error` → `error`, `.errors` → `.issues`)
+- [x] 👤 ⚖2 Migrar a zod 4 (`required_error` → `error`, `.errors` → `.issues`) — 2026-12-26: probado; los mensajes de "es requerido" vuelven a mostrarse
 - [ ] 🤖 ⚖1 Dejar `tsc --noEmit` limpio (`import type` masivos, `@types/pg`, ajuste de `tsconfig`) y agregar script `typecheck`
 - [~] 🤖 ⚖1 Reordenar `api.http` y sacar tokens/contraseñas reales — 2026-12-23: token y contraseñas afuera (el token sale del login). Falta reordenarlo
 

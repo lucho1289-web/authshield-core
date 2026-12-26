@@ -10,5 +10,5 @@ export const registerSchema = z.object({
 // 2. Molde para el Login
 export const loginSchema = z.object({
   email: z.string().email('Email inválido'),
-  password: z.string({ required_error: 'La contraseña es requerida' }),
+  password: z.string({ error: 'La contraseña es requerida' }),
 });

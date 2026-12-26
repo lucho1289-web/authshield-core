@@ -8,7 +8,7 @@ export const errorMiddleware=(err:Error,req:Request,res:Response,next:NextFuncti
 	{
 	 return res.status(400).json({status: 'fail',
          message: 'Error de validación en los datos',
-         errors: err.errors.map((e) => 
+         errors: err.issues.map((e) => 
 	({
          field: e.path.join('.'),
          message: e.message,
