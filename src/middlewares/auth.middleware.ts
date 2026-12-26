@@ -6,11 +6,12 @@ export const authenticateToken = (req: Request, res: Response, next: NextFunctio
 
   // 1. ¿Mandó el token con la palabra "Bearer "?
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ error: 'Token no proporcionado' });
+    res.status(401).json({ error: 'Token no proporcionado' });
+    return;
   }
 
   // 2. Extraemos el token puro
-  const token = authHeader.split(' ')[1];
+  const token = authHeader.split(' ')[1] ?? '';
 
   try {
     // 3. Validamos la firma
@@ -22,6 +23,7 @@ export const authenticateToken = (req: Request, res: Response, next: NextFunctio
     // 5. ¡Abrimos la puerta para que pase al controlador!
     next();
   } catch (error) {
-    return res.status(401).json({ error: 'El token es inválido o expiró' });
+    res.status(401).json({ error: 'El token es inválido o expiró' });
+    return;
   }
 };

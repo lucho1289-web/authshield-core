@@ -16,7 +16,7 @@ export const createServiceController = async (
 ) => {
   try {
     const data = await createService(req.body);
-    return res.status(201).json(data);
+    res.status(201).json(data);
   } catch (error) {
     next(error);
   }
@@ -29,7 +29,7 @@ export const getServicesController = async (
 ): Promise<void> => {
   try {
     const allservices = await getAllServices();
-    return res.status(200).json(allservices);
+    res.status(200).json(allservices);
   } catch (error) {
     next(error);
   }
@@ -43,7 +43,7 @@ export const getServiceByIdController = async (
   const id = Number(req.params.id);
   try {
     const serviceid = await getServiceById(id);
-    return res.status(200).json(serviceid);
+    res.status(200).json(serviceid);
   } catch (error) {
     next(error);
   }
@@ -57,7 +57,7 @@ export const updateServiceController = async (
   const id = Number(req.params.id);
   try {
     const updatesrvc = await updateService(id, req.body);
-    return res.status(200).json(updatesrvc);
+    res.status(200).json(updatesrvc);
   } catch (error) {
     next(error);
   }
@@ -71,7 +71,7 @@ export const deleteServiceController = async (
   const id = Number(req.params.id);
   try {
     const deletesrvc = await deleteService(id);
-    return res.status(200).json(deletesrvc);
+    res.status(200).json(deletesrvc);
   } catch (error) {
     next(error);
   }
@@ -85,7 +85,7 @@ export const reactivateServiceController = async (
   try {
     const id = Number(req.params.id);
     const reactivatedService = await reactivateService(id);
-    return res.status(200).json(reactivatedService);
+    res.status(200).json(reactivatedService);
   } catch (error) {
     next(error);
   }
@@ -98,7 +98,7 @@ next:NextFunction
 ):Promise<void>=>{
 	try{
 	const InactiveServices=await getInactiveServices();
-	return res.status(200).json(InactiveServices);
+	res.status(200).json(InactiveServices);
 	}catch(error){
 	 next(error);
 	}

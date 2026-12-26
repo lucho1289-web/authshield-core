@@ -46,7 +46,7 @@ Si `db:init` no conecta, esperá unos segundos a que Postgres termine de arranca
    Tiene que responder `<usuario> ahora es admin`.
 3. Ejecutá "3. Iniciar sesión". Las demás requests toman el token de ahí. Vence a las 2 horas: volvé a ejecutar el login.
 
-La base nueva no tiene servicios. Los ids que aparecen en `api.http` (9, 12, 13) son de otra base: cambialos por los que te devuelva la API.
+La base nueva no tiene servicios: "4. Crear servicio" crea uno y las requests siguientes usan su id.
 
 ## Variables de entorno
 

@@ -6,7 +6,7 @@ export const register = async (req: Request, res: Response,next:NextFunction) =>
   const { email, user_name, password } = req.body;
   try {
     await registerUser(email, user_name, password);
-    return res.status(201).json({ message: 'Usuario registrado con éxito' });
+    res.status(201).json({ message: 'Usuario registrado con éxito' });
   } catch (error: any) {
     next(error);
   }

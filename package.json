@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/app.ts",
     "db:init": "tsx src/init-db.ts",
+    "typecheck": "tsc --noEmit",
     "make-admin": "tsx src/scripts/make-admin.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -31,6 +32,7 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.1.1",
+    "@types/pg": "^8.23.1",
     "@types/uuid": "^10.0.0",
     "tsx": "^4.23.1",
     "typescript": "^7.0.2"

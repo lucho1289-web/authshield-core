@@ -1,15 +1,20 @@
 @hostname = localhost
 @port = 3000
 @baseUrl = http://{{hostname}}:{{port}}
-# El token sale solo de la respuesta del login: ejecutá "3. Iniciar sesión" primero.
+
+# Cómo usarlo: levantá la API (npm run dev) y ejecutá primero "3. Iniciar sesión".
+# Los tokens salen solos de los logins y vencen a las 2 horas.
+# La contraseña de prueba se lee de TEST_USER_PASSWORD en .env
 @authToken = {{login.response.body.$.token}}
+@clienteToken = {{loginCliente.response.body.$.token}}
+# El id sale de "Crear servicio"
+@serviceId = {{crear.response.body.$.id}}
 
 ### ==============================================
-### MÓDULO 1: AUTENTICACIÓN Y USUARIOS
-### La contraseña de prueba se lee de TEST_USER_PASSWORD en .env
+### MÓDULO 1: USUARIOS
 ### ==============================================
 
-### 1. Registrar usuario nuevo
+### 1. Registrar usuario nuevo (201; si ya existe, 409)
 POST {{baseUrl}}/api/users/register
 Content-Type: application/json
 
@@ -19,7 +24,7 @@ Content-Type: application/json
   "password": "{{$dotenv TEST_USER_PASSWORD}}"
 }
 
-### 2. Test Registro fallido (Validación Zod -> Debería dar 400)
+### 2. Registro con datos inválidos (400)
 POST {{baseUrl}}/api/users/register
 Content-Type: application/json
 
@@ -27,7 +32,7 @@ Content-Type: application/json
   "email": "email-mal-escrito"
 }
 
-### 3. Iniciar sesión (guarda el token para las demás requests)
+### 3. Iniciar sesión (admin)
 # @name login
 POST {{baseUrl}}/api/users/login
 Content-Type: application/json
@@ -37,65 +42,102 @@ Content-Type: application/json
   "password": "{{$dotenv TEST_USER_PASSWORD}}"
 }
 
-### 4. Petición sin cabecera (Debería dar 401 Unauthorized)
+### 4. Perfil sin token (401)
 GET {{baseUrl}}/api/users/me
 
-### 5. Obtener perfil propio con Token
+### 5. Perfil propio (200)
 GET {{baseUrl}}/api/users/me
 Authorization: Bearer {{authToken}}
 
-### 6. Ruta de Administración (Protegida por Rol Admin)
+### 6. Ruta de administración (200)
 GET {{baseUrl}}/api/users/admin/dashboard
 Authorization: Bearer {{authToken}}
 
+### 7. Registrar un cliente de prueba (201; si ya existe, 409)
+POST {{baseUrl}}/api/users/register
+Content-Type: application/json
+
+{
+  "user_name": "cliente_prueba",
+  "email": "cliente.prueba@example.com",
+  "password": "{{$dotenv TEST_USER_PASSWORD}}"
+}
+
+### 8. Iniciar sesión (cliente)
+# @name loginCliente
+POST {{baseUrl}}/api/users/login
+Content-Type: application/json
+
+{
+  "email": "cliente.prueba@example.com",
+  "password": "{{$dotenv TEST_USER_PASSWORD}}"
+}
+
+### 9. Un cliente en una ruta de admin (403)
+GET {{baseUrl}}/api/users/admin/dashboard
+Authorization: Bearer {{clienteToken}}
 
 ### ==============================================
-### MÓDULO 2: GESTIÓN DE SERVICIOS
+### MÓDULO 2: SERVICIOS (públicas)
 ### ==============================================
 
-### 1. Obtener todos los servicios activos (Público)
+### 1. Listar servicios activos (200)
 GET {{baseUrl}}/api/services
 
-### 2. Obtener servicio existente por ID
-GET {{baseUrl}}/api/services/9
-
-### 3. Probar servicio inexistente (Debería dar 404)
+### 2. Servicio inexistente (404)
 GET {{baseUrl}}/api/services/9999
 
-### 4. Crear un nuevo servicio (Protegido por Token Admin)
+### 3. Id inválido (400)
+GET {{baseUrl}}/api/services/abc
+
+### ==============================================
+### MÓDULO 2: SERVICIOS (admin) - ejecutar en orden
+### ==============================================
+
+### 4. Crear servicio (201)
+# @name crear
 POST {{baseUrl}}/api/services
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
 {
-  "name": "Prueba Admin",
-  "description": "Arreglo  de barba",
+  "name": "Prueba {{$timestamp}}",
+  "description": "Arreglo de barba",
   "price": 6000,
   "duration_minutes": 20
 }
 
-### 5. Actualizar un servicio existente (ID 1)
-PUT {{baseUrl}}/api/services/13
+### 5. Ver el servicio creado (200)
+GET {{baseUrl}}/api/services/{{serviceId}}
+
+### 6. Actualizarlo (200)
+PUT {{baseUrl}}/api/services/{{serviceId}}
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
 {
-  "name": "Prueba admin 2",
-  "description": "Servicio completo vip con lavado incluido",
+  "name": "Prueba editada {{$timestamp}}",
+  "description": "Servicio con lavado incluido",
   "price": 15000,
   "duration_minutes": 60
 }
 
-### 6. Dar de baja un servicio (ID 1)
-DELETE {{baseUrl}}/api/services/13
+### 7. Darlo de baja (200)
+DELETE {{baseUrl}}/api/services/{{serviceId}}
 Authorization: Bearer {{authToken}}
 
-
-### Reactivar un servicio inactivo (ID 10)
-PATCH {{baseUrl}}/api/services/12/reactivate
-Authorization: Bearer {{authToken}}
-
-
-### Listar servicios inactivos
+### 8. Listar inactivos (200)
 GET {{baseUrl}}/api/services/inactive
-Authorization: Bearer {{authToken}} 
+Authorization: Bearer {{authToken}}
+
+### 9. Reactivarlo (200)
+PATCH {{baseUrl}}/api/services/{{serviceId}}/reactivate
+Authorization: Bearer {{authToken}}
+
+### 10. Un cliente intenta borrar (403)
+DELETE {{baseUrl}}/api/services/{{serviceId}}
+Authorization: Bearer {{clienteToken}}
+
+### 11. Limpiar: dar de baja el servicio de prueba (200)
+DELETE {{baseUrl}}/api/services/{{serviceId}}
+Authorization: Bearer {{authToken}}
