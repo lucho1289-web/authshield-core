@@ -80,6 +80,7 @@ CREATE TABLE IF NOT EXISTS "barber_services" (
   CONSTRAINT fk_bs_service FOREIGN KEY ("service_id") REFERENCES "services" ("id") ON DELETE CASCADE
 );
 
+CREATE EXTENSION IF NOT EXISTS btree_gist;
 CREATE TABLE IF NOT EXISTS "appointments"(
   "id" SERIAL PRIMARY KEY,
   "user_id" INTEGER NOT NULL,
@@ -93,8 +94,11 @@ CREATE TABLE IF NOT EXISTS "appointments"(
   "status" VARCHAR(50) NOT NULL DEFAULT 'reserved',
   CHECK ("status" IN ('reserved','completed','no_show','cancelled')),
   "created_at" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  CHECK("end_time">"start_time")
-  
+  CHECK("end_time">"start_time"),
+  CONSTRAINT no_superposicion EXCLUDE USING gist (
+  "barber_id" WITH =,
+  tstzrange("start_time", "end_time") WITH &&
+) WHERE ("status" <> 'cancelled')
 
 );
 `

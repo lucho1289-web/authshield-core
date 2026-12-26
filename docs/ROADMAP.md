@@ -6,6 +6,7 @@
 | 2026-12-26 | Etapa 1 cerrada: `tsc` limpio. `npm audit` marca 5 vulnerabilidades en dependencias, arregladas el mismo día con `npm audit fix` (quedan 0; requests y `tsc` probados). |
 | 2026-12-26 | Diseño de turnos cerrado por Lucho (decisiones 6 a 8). |
 | 2026-12-26 | Lucho escribió la tabla `appointments`; `db:init` la creó junto con `barber_services`. |
+| 2026-12-26 | Restricción `EXCLUDE` (extensión `btree_gist`): mismo barbero no puede tener turnos superpuestos; `cancelled` libera el horario. |
 # authshield-core — Roadmap
 
 Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, commit). El detalle y los fundamentos de cada punto están en [ESTADO-Y-PLAN.md](ESTADO-Y-PLAN.md).
@@ -49,7 +50,7 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 
 ## Etapa 2 — Turnos (núcleo)
 - [x] 👤 ⚖3 Cerrar decisiones de diseño (ver abajo): `barber_id`, `end_time`, estados, zona horaria — 2026-12-26
-- [~] 👤 ⚖4 Tabla `appointments` en `init-db.ts` (con restricción de no superposición por barbero) — 2026-12-26: tabla creada y probada (claves foráneas y `CHECK`). Falta la restricción de no superposición
+- [x] 👤 ⚖4 Tabla `appointments` en `init-db.ts` (con restricción de no superposición por barbero) — 2026-12-26: tabla creada y probada (claves foráneas y `CHECK`); restricción `no_superposicion` por barbero probada
 - [ ] 👤 ⚖2 `appointment.schema.ts`
 - [ ] 👤 ⚖5 `appointment.repository.ts`
 - [ ] 👤 ⚖8 `appointment.service.ts` (servicio activo, no pasado, sin superposición, permisos por rol)
