@@ -49,7 +49,7 @@ Columnas de `users` que existen y todavía no se usan: `email_verified`, `blocke
 12. **zod 4:** `required_error` ya no se usa (ahora es `error`) y `ZodError.errors` pasó a `.issues`. `error.middleware.ts` usa `err.errors`, que ya no existe en zod 4 (hoy no se dispara porque `validateBody` atrapa los errores de zod antes).
 13. **`tsc` falla (156 errores sin contar `init-db.ts`).** El proyecto corre solo porque `tsx` no verifica tipos. La mayoría viene de la configuración: `verbatimModuleSyntax` con `"type": "commonjs"` es incompatible con los `import ... from` normales. Además faltan `@types/pg` y hay un par de errores reales de tipos (`JWT_SECRET`, retornos). "Compila" de la definición de terminado hoy no se está chequeando.
 14. `updateService` no valida que el nombre nuevo no choque con otro servicio. `reactivateService` no verifica que el servicio exista antes de reactivar (devuelve null y se traduce en 500).
-15. `getServiceById` con `id` no numérico (`/api/services/abc`) hace `Number('abc')` = `NaN` y llega a la DB.
+15. `getServiceById` con `id` no numérico (`/api/services/abc`) hace `Number('abc')` = `NaN` y llega a la DB. **Resuelto el 2026-12-26:** `validateParams(paramsschema)` responde 400 antes de llegar al controller.
 16. Sin tests, sin script `start`/`build`. (README: hecho el 2026-12-23.)
 
 ### Diferencias con el documento de contexto
