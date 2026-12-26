@@ -35,3 +35,13 @@ export const getUserByEmail = async (email: string) => {
 
   return result.rows[0];
 };
+
+export const getUserByName = async (user_name: string) => {
+  const query = 'SELECT * FROM users WHERE user_name = $1';
+  const values = [user_name];
+  const result = await pool.query(query, values);
+  if (result.rows.length === 0) {
+    return null;
+  }
+  return result.rows[0];
+};

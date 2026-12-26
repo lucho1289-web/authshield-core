@@ -1,13 +1,24 @@
-import { createUser, getUserByEmail } from '../repositories/user.repository';
+import { createUser, getUserByEmail,getUserByName } from '../repositories/user.repository';
 import * as jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
 import { getRoleIdByName } from '../repositories/role.repository';
 import { env } from '../config/env';
+import { AppError } from '../errors/app.error';
 
 export const registerUser = async (email: string, user_name: string, password_raw: string) => {
   try {
     // 1. Generamos los datos requeridos
+    const validatemail= await getUserByEmail(email);
+    if (validatemail){
+      throw new AppError('Email ya registrado',409);
+
+    }
+    const validatename=await getUserByName(user_name);
+    if(validatename){
+      throw new AppError('Nombre ya registrado',409)
+
+    }
     const password_hash = await bcrypt.hash(password_raw, 10);
     const public_id = uuidv4();
     const updated_at = new Date();

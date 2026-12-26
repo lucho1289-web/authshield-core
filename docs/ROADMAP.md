@@ -1,4 +1,5 @@
 | 2026-12-26 | Lucho escribió `validateParams` y el schema del `id` y los puso en las rutas (Claude acomodó el orden en `put`). Probado: id inválido → 400, inexistente → 404, usuario común → 403. |
+| 2026-12-26 | Lucho resolvió el registro duplicado (email y usuario → 409). Quedó en la base local un usuario de prueba `prueba_registro`. |
 # authshield-core — Roadmap
 
 Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, commit). El detalle y los fundamentos de cada punto están en [ESTADO-Y-PLAN.md](ESTADO-Y-PLAN.md).
@@ -32,7 +33,7 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 - [ ] 👤 ⚖1 Forma de crear un admin/barbero (seed o endpoint)
 - [x] 👤 ⚖3 `AppError` con status HTTP; `errorMiddleware` lo respeta (404, 409, 401) — 2026-12-21: clase `AppError` (src/errors/app.error.ts) y `errorMiddleware` que la respeta
 - [x] 👤 ⚖2 Servicios: "no encontrado" → 404, "ya existe" → 409; validar `id` numérico — 2026-12-21: 404 y 409 probados. 2026-12-26: `validateParams` + `paramsschema` en las 4 rutas con `:id`; `abc`, `0` y `2.5` → 400; sin permiso → 403
-- [ ] 👤 ⚖1 Register: email/usuario duplicado → 409
+- [x] 👤 ⚖1 Register: email/usuario duplicado → 409 — 2026-12-26: `getUserByName` + chequeos en `registerUser`; `register` pasa los errores con `next`. Probado: repetidos 409, registro nuevo 201
 - [x] 👤 ⚖2 Proteger `POST/PUT/DELETE` de servicios (`authenticateToken` + `checkRole`) — 2026-12-13: probado, 401 sin token; 201/200/200 como admin
 - [x] 👤 ⚖1 `authenticateToken`: token inválido/vencido → 401 — 2026-12-13: probado, token roto da 401 y el válido 200
 - [x] 🤖 ⚖1 Sacar la contraseña de `docker-compose.yml` (variables de entorno); completar `.env.example` (`JWT_SECRET`, `PORT`) — 2026-12-23: lo hizo Claude, con OK de Lucho, al preparar la notebook

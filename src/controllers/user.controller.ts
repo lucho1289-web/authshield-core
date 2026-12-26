@@ -1,14 +1,14 @@
-import { registerUser, loginUser } from '../services/user.service'; // 1. Importación modificada
-import { Request, Response } from 'express';
 
-export const register = async (req: Request, res: Response) => {
+import { registerUser, loginUser } from '../services/user.service'; // 1. Importación modificada
+import { Request, Response,NextFunction} from 'express';
+
+export const register = async (req: Request, res: Response,next:NextFunction) => {
   const { email, user_name, password } = req.body;
   try {
     await registerUser(email, user_name, password);
     return res.status(201).json({ message: 'Usuario registrado con éxito' });
   } catch (error: any) {
-    console.error('Error en user.controller:', error);
-    return res.status(500).json({ error: 'Hubo un problema al procesar el registro' });
+    next(error);
   }
 };
 
