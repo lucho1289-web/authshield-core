@@ -1,12 +1,3 @@
-| 2026-12-26 | Lucho escribió `validateParams` y el schema del `id` y los puso en las rutas (Claude acomodó el orden en `put`). Probado: id inválido → 400, inexistente → 404, usuario común → 403. |
-| 2026-12-26 | Lucho resolvió el registro duplicado (email y usuario → 409). Quedó en la base local un usuario de prueba `prueba_registro`. |
-| 2026-12-26 | Creado `updateUserRoleByEmail` y el script `make-admin`: ya no hace falta SQL a mano para crear un admin. |
-| 2026-12-26 | Lucho migró schemas y `errorMiddleware` a zod 4. De la etapa 1 quedan solo las tareas de Claude (`tsc` y `api.http`). |
-| 2026-12-26 | Claude reordenó `api.http` y bajó los errores de `tsc` de 171 a 2. |
-| 2026-12-26 | Etapa 1 cerrada: `tsc` limpio. `npm audit` marca 5 vulnerabilidades en dependencias, arregladas el mismo día con `npm audit fix` (quedan 0; requests y `tsc` probados). |
-| 2026-12-26 | Diseño de turnos cerrado por Lucho (decisiones 6 a 8). |
-| 2026-12-26 | Lucho escribió la tabla `appointments`; `db:init` la creó junto con `barber_services`. |
-| 2026-12-26 | Restricción `EXCLUDE` (extensión `btree_gist`): mismo barbero no puede tener turnos superpuestos; `cancelled` libera el horario. |
 # authshield-core — Roadmap
 
 Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, commit). El detalle y los fundamentos de cada punto están en [ESTADO-Y-PLAN.md](ESTADO-Y-PLAN.md).
@@ -18,8 +9,8 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 | Etapa | Sesiones est. | Estado |
 |---|---|---|
 | 0. Re-arranque | 1–2 | `[x]` hecha (2026-12-10) |
-| 1. Cimientos | 4–5 | `[ ]` |
-| 2. Turnos (núcleo) | 6–8 | `[ ]` |
+| 1. Cimientos | 4–5 | `[x]` hecha (2026-12-26) |
+| 2. Turnos (núcleo) | 6–8 | `[~]` en curso |
 | 3. Barberos y disponibilidad | 4–6 | `[ ]` |
 | 4. Endurecer auth | 3–5 | `[ ]` |
 | 5. Entrega | 3–4 | `[ ]` |
@@ -51,8 +42,8 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 ## Etapa 2 — Turnos (núcleo)
 - [x] 👤 ⚖3 Cerrar decisiones de diseño (ver abajo): `barber_id`, `end_time`, estados, zona horaria — 2026-12-26
 - [x] 👤 ⚖4 Tabla `appointments` en `init-db.ts` (con restricción de no superposición por barbero) — 2026-12-26: tabla creada y probada (claves foráneas y `CHECK`); restricción `no_superposicion` por barbero probada
-- [ ] 👤 ⚖2 `appointment.schema.ts`
-- [ ] 👤 ⚖5 `appointment.repository.ts`
+- [x] 👤 ⚖2 `appointment.schema.ts` — 2026-12-31: `barber_id`, `service_id` y `start_time` (con zona horaria); lo escribió Lucho y Claude completó los `.max` a pedido. Probado el schema con 12 casos
+- [ ] 👤 ⚖5 `appointment.repository.ts` — tipos listos en `src/types/appointment.types.ts`; sigue `createAppointment`
 - [ ] 👤 ⚖8 `appointment.service.ts` (servicio activo, no pasado, sin superposición, permisos por rol)
 - [ ] 👤 ⚖3 `appointment.controller.ts`
 - [ ] 👤 ⚖2 `appointment.routes.ts` (cliente: propios; admin/barbero: agenda)
@@ -125,6 +116,19 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 | 2026-12-13 | Se suma la etapa 6 (frontend) al roadmap; el total de puntos sube, así que el porcentaje global baja sin que se haya perdido avance. |
 | 2026-12-21 | Lucho escribió `AppError` y el `errorMiddleware` que la lee; Claude reemplazó los 6 `throw new Error` de `service.service.ts` por `AppError` (404 y 409). Probado con la API real: no existe → 404 (GET, PUT, DELETE, PATCH), nombre repetido activo e inactivo → 409. `GET /services/abc` sigue dando 500. |
 | 2026-12-23 | Proyecto preparado para trabajar desde la notebook (Claude): README, `sync.ps1`, scripts de backup/restore, `.env.example` completo y secretos fuera de `docker-compose.yml` y `api.http`. Las claves viejas siguen en el historial del repo, que es público: no reutilizarlas. |
+| 2026-12-26 | Lucho escribió `validateParams` y el schema del `id` y los puso en las rutas (Claude acomodó el orden en `put`). Probado: id inválido → 400, inexistente → 404, usuario común → 403. |
+| 2026-12-26 | Lucho resolvió el registro duplicado (email y usuario → 409). Quedó en la base local un usuario de prueba `prueba_registro`. |
+| 2026-12-26 | Creado `updateUserRoleByEmail` y el script `make-admin`: ya no hace falta SQL a mano para crear un admin. |
+| 2026-12-26 | Lucho migró schemas y `errorMiddleware` a zod 4. De la etapa 1 quedan solo las tareas de Claude (`tsc` y `api.http`). |
+| 2026-12-26 | Claude reordenó `api.http` y bajó los errores de `tsc` de 171 a 2. |
+| 2026-12-26 | Etapa 1 cerrada: `tsc` limpio. `npm audit` marca 5 vulnerabilidades en dependencias, arregladas el mismo día con `npm audit fix` (quedan 0; requests y `tsc` probados). |
+| 2026-12-26 | Diseño de turnos cerrado por Lucho (decisiones 6 a 8). |
+| 2026-12-26 | Lucho escribió la tabla `appointments`; `db:init` la creó junto con `barber_services`. |
+| 2026-12-26 | Restricción `EXCLUDE` (extensión `btree_gist`): mismo barbero no puede tener turnos superpuestos; `cancelled` libera el horario. |
+| 2026-12-31 | Notebook al día con GitHub: `npm ci` sin vulnerabilidades, `tsc` limpio y tabla `appointments` creada con `db:init`. Todo probado con Node 26. |
+| 2026-12-31 | Lucho escribió `appointmentSchema` y los tipos `Appointment` y `CreateAppointmentDTO` (Claude completó los `.max` y dos estados a pedido). |
+| 2026-12-31 | Los ids tienen máximo 2147483647 (límite de `INTEGER`): `GET /api/services/99999999999` pasa de 500 a 400. Probado con la API. |
+| 2026-12-31 | Definido para el service de turnos: el token trae `public_id`, así que hay que buscar el `intern_id` en `users`; `end_time` = `start_time` + `duration_minutes` del servicio. |
 
 ### Resultados de la prueba del 2026-12-10
 | Request | Esperado | Real |

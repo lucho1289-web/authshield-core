@@ -68,11 +68,14 @@ Cada archivo define un `Router` y asocia **método + ruta → cadena de middlewa
 - **`auth.middleware.ts` → `authenticateToken`**: lee el header `Authorization: Bearer <token>`, verifica la firma con `JWT_SECRET` y guarda el contenido del token en `req.user`. Sin header responde 401; token inválido o vencido responde 401.
 - **`role.middleware.ts` → `checkRole([ids])`**: toma `req.user.role_id` y deja pasar solo si está en la lista; si no, 403. Hay que usarlo *después* de `authenticateToken`.
 - **`validate.middleware.ts` → `validateBody(schema)`**: valida `req.body` contra un esquema de zod; si falla, responde 400 con el detalle.
+- **`validate.middleware.ts` → `validateParams(schema)`**: lo mismo, pero con los parámetros de la URL (`req.params`).
 - **`error.middleware.ts` → `errorMiddleware`**: el "atrapa todo" final. Recibe lo que los controllers mandan con `next(error)`. Si es un error de zod responde 400; **cualquier otro error responde 500** (por eso hoy "no encontrado" da 500 en vez de 404).
 
 ### `src/schemas/` (la forma esperada de los datos de entrada, con zod)
 - **`user.schema.ts`**: `registerSchema` (`user_name` de 3+ caracteres, `email` válido, `password` de 8+) y `loginSchema` (`email`, `password`).
 - **`service.schema.ts`**: `serviceSchema` (`name` 3+ caracteres, `description` opcional, `price` positivo, `duration_minutes` entero positivo, `is_active` opcional).
+- **`params.schema.ts`**: `paramsschema` (`id` de la URL: entero positivo, hasta el máximo de un `INTEGER`).
+- **`appointment.schema.ts`**: `appointmentSchema`, lo que manda el cliente al reservar (`barber_id`, `service_id` y `start_time` con zona horaria).
 
 ### `src/controllers/` (capa HTTP)
 Reciben `req`/`res`, sacan los datos (`req.body`, `req.params`), llaman al service y devuelven la respuesta con su código de estado. **No tienen lógica de negocio ni SQL.**
@@ -93,6 +96,9 @@ Cada función hace una consulta parametrizada (`$1`, `$2`) con `pool.query`. Si 
 
 ### `src/types/service.types.ts`
 Los tipos de TypeScript `Service` (lo que devuelve la base) y `CreateServiceDTO` (lo que llega para crear uno). Ayudan al editor y al compilador; no existen en tiempo de ejecución.
+
+### `src/types/appointment.types.ts`
+`Appointment` (un turno completo, como lo devuelve la base) y `CreateAppointmentDTO` (los cinco valores que se necesitan para guardarlo).
 
 ## 5. Base de datos real (PostgreSQL, base `authshield_db`)
 
