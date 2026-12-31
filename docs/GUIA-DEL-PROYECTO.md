@@ -93,6 +93,7 @@ Cada función hace una consulta parametrizada (`$1`, `$2`) con `pool.query`. Si 
 - **`user.repository.ts`**: `createUser` (inserta) y `getUserByEmail`.
 - **`role.repository.ts`**: `getRoleIdByName` (por ejemplo, de `'user'` a `1`); lanza error si el rol no existe.
 - **`service.repository.ts`**: `createService`, `getServices` (activos), `getServiceById` (solo activos), `updateService` (solo activos), `deleteService` (pone `is_active = false`), `reactivateService`, `getInactiveServices`, `searchService` (por nombre exacto, activos o no).
+- **`appointment.repository.ts`**: `createAppointment`, `getAppointmentsByUser` (los de un cliente), `getAppointments` (toda la agenda), `getAppointmentById`, `updateAppointmentStatus`. No controla permisos: eso va en el service.
 
 ### `src/types/service.types.ts`
 Los tipos de TypeScript `Service` (lo que devuelve la base) y `CreateServiceDTO` (lo que llega para crear uno). Ayudan al editor y al compilador; no existen en tiempo de ejecución.

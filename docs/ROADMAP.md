@@ -43,7 +43,7 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 - [x] 👤 ⚖3 Cerrar decisiones de diseño (ver abajo): `barber_id`, `end_time`, estados, zona horaria — 2026-12-26
 - [x] 👤 ⚖4 Tabla `appointments` en `init-db.ts` (con restricción de no superposición por barbero) — 2026-12-26: tabla creada y probada (claves foráneas y `CHECK`); restricción `no_superposicion` por barbero probada
 - [x] 👤 ⚖2 `appointment.schema.ts` — 2026-12-31: `barber_id`, `service_id` y `start_time` (con zona horaria); lo escribió Lucho y Claude completó los `.max` a pedido. Probado el schema con 12 casos
-- [ ] 👤 ⚖5 `appointment.repository.ts` — tipos listos en `src/types/appointment.types.ts`; sigue `createAppointment`
+- [x] 👤 ⚖5 `appointment.repository.ts` — 2026-12-31: `createAppointment`, `getAppointmentsByUser`, `getAppointments`, `getAppointmentById` (Lucho, con guía) y `updateAppointmentStatus` (Claude, a pedido). Probadas contra la base en transacciones que se deshacen
 - [ ] 👤 ⚖8 `appointment.service.ts` (servicio activo, no pasado, sin superposición, permisos por rol)
 - [ ] 👤 ⚖3 `appointment.controller.ts`
 - [ ] 👤 ⚖2 `appointment.routes.ts` (cliente: propios; admin/barbero: agenda)
@@ -129,6 +129,8 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 | 2026-12-31 | Lucho escribió `appointmentSchema` y los tipos `Appointment` y `CreateAppointmentDTO` (Claude completó los `.max` y dos estados a pedido). |
 | 2026-12-31 | Los ids tienen máximo 2147483647 (límite de `INTEGER`): `GET /api/services/99999999999` pasa de 500 a 400. Probado con la API. |
 | 2026-12-31 | Definido para el service de turnos: el token trae `public_id`, así que hay que buscar el `intern_id` en `users`; `end_time` = `start_time` + `duration_minutes` del servicio. |
+| 2026-12-31 | Repository de turnos completo: 5 funciones probadas. Postgres rechaza turnos superpuestos (23P01), barbero inexistente (23503) y estado inválido (23514): el service tiene que traducirlos para que no salgan como 500. |
+| 2026-12-31 | Próximo paso: `appointment.service.ts`. Lucho empieza listando qué revisar, y en qué orden, antes de llamar a `createAppointment`. |
 
 ### Resultados de la prueba del 2026-12-10
 | Request | Esperado | Real |
