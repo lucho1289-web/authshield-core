@@ -56,3 +56,19 @@ if (result.rows.length === 0) {
   }
   return result.rows[0];
 }
+
+
+
+
+export const getUserById=async(id:number)=>{
+  const query= 'SELECT * FROM users WHERE intern_id=$1'
+  const result= await pool.query(query,[id]);
+  return(result.rows[0]||null)
+}
+
+
+export const getUserByPublicId=async(public_id:string)=>{
+  const query= 'SELECT * FROM users WHERE public_id=$1'
+  const result= await pool.query(query,[public_id]);
+  return(result.rows[0]||null)
+}
