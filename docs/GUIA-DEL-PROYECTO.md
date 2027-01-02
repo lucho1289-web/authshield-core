@@ -4,7 +4,7 @@ Referencia para recordar **qué hay en cada carpeta, archivo, tabla y rol**, y p
 
 ## 1. La idea en una frase
 
-Una API REST (un servidor que responde JSON por HTTP) para una barbería: los clientes se registran, inician sesión, ven los servicios y (cuando exista) reservan turnos; el administrador gestiona los servicios y la agenda. Hoy funcionan **usuarios/login** y **servicios**. **Turnos todavía no existe.**
+Una API REST (un servidor que responde JSON por HTTP) para una barbería: los clientes se registran, inician sesión, ven los servicios y reservan turnos; el administrador gestiona los servicios y la agenda. Hoy funcionan **usuarios/login**, **servicios** y **reservar un turno**. Falta ver, cancelar y marcar turnos.
 
 ## 2. Archivos de la raíz
 
@@ -43,7 +43,7 @@ Una API REST (un servidor que responde JSON por HTTP) para una barbería: los cl
 El servidor arranca en `app.ts`. Cada request atraviesa estas capas: **routes → middlewares → controller → service → repository → base de datos**.
 
 ### `src/app.ts` (arranque)
-Crea la app de Express, activa `express.json()` (para leer el cuerpo JSON de las requests), monta las rutas (`/api/users` y `/api/services`), pone el `errorMiddleware` al final y escucha en el puerto `env.PORT`.
+Crea la app de Express, activa `express.json()` (para leer el cuerpo JSON de las requests), monta las rutas (`/api/users`, `/api/services` y `/api/appointments`), pone el `errorMiddleware` al final y escucha en el puerto `env.PORT`.
 
 ### `src/config/` (configuración)
 - **`env.ts`**: carga `.env` y lo valida con zod. Si falta una variable obligatoria (`DB_USER`, `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET` de 10+ caracteres), el programa se corta al arrancar con un mensaje. Exporta `env` ya tipado.
@@ -63,6 +63,8 @@ Cada archivo define un `Router` y asocia **método + ruta → cadena de middlewa
   - `POST /`, `PUT /:id`, `DELETE /:id` (baja lógica): con token y `checkRole([ROLES.admin])`.
   - `GET /inactive` y `PATCH /:id/reactivate`: con token y `checkRole([ROLES.admin])`.
   - `/inactive` va **antes** de `/:id` para que Express no tome la palabra "inactive" como un id.
+- **`appointment.routes.ts`** (montado en `/api/appointments`):
+  - `POST /`: reservar un turno; requiere token y valida el cuerpo. No lleva `checkRole` porque reservan los clientes.
 
 ### `src/middlewares/` (filtros que corren antes del controller)
 - **`auth.middleware.ts` → `authenticateToken`**: lee el header `Authorization: Bearer <token>`, verifica la firma con `JWT_SECRET` y guarda el contenido del token en `req.user`. Sin header responde 401; token inválido o vencido responde 401.
@@ -81,6 +83,7 @@ Cada archivo define un `Router` y asocia **método + ruta → cadena de middlewa
 Reciben `req`/`res`, sacan los datos (`req.body`, `req.params`), llaman al service y devuelven la respuesta con su código de estado. **No tienen lógica de negocio ni SQL.**
 - **`user.controller.ts`**: `register` (201 si sale bien), `login` (200 con el token; 401 si "Credenciales inválidas"; 500 para el resto) y `getProfile`. Maneja sus errores con `try/catch` propio, a diferencia de los de servicios.
 - **`service.controller.ts`**: un controller por operación (crear, listar, por id, actualizar, dar de baja, reactivar, listar inactivos). Todos usan `try { ... } catch (error) { next(error); }` y convierten `req.params.id` a número.
+- **`appointment.controller.ts`**: `createAppointmentController` toma el `public_id` del token y el resto del cuerpo, convierte `start_time` a `Date` y responde 201 con el turno.
 
 ### `src/services/` (capa de negocio: las reglas)
 - **`user.service.ts`**:

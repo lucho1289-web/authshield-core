@@ -45,9 +45,9 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 - [x] 👤 ⚖2 `appointment.schema.ts` — 2026-12-31: `barber_id`, `service_id` y `start_time` (con zona horaria); lo escribió Lucho y Claude completó los `.max` a pedido. Probado el schema con 12 casos
 - [x] 👤 ⚖5 `appointment.repository.ts` — 2026-12-31: `createAppointment`, `getAppointmentsByUser`, `getAppointments`, `getAppointmentById` (Lucho, con guía) y `updateAppointmentStatus` (Claude, a pedido). Probadas contra la base en transacciones que se deshacen
 - [~] 👤 ⚖8 `appointment.service.ts` (servicio activo, no pasado, sin superposición, permisos por rol) — 2027-01-01: `createAppointment` terminada y probada. Falta ver turnos propios, agenda, cancelar y marcar estados, con permisos por rol
-- [ ] 👤 ⚖3 `appointment.controller.ts`
-- [ ] 👤 ⚖2 `appointment.routes.ts` (cliente: propios; admin/barbero: agenda)
-- [ ] 👤 ⚖3 Pruebas en `api.http` (200/201/400/401/403/404/409)
+- [~] 👤 ⚖3 `appointment.controller.ts` — 2027-01-02: `createAppointmentController` (Lucho). Falta ver turnos propios, agenda, cancelar y marcar estados
+- [~] 👤 ⚖2 `appointment.routes.ts` (cliente: propios; admin/barbero: agenda) — 2027-01-02: `POST /api/appointments` (Claude, a pedido). Faltan las demás rutas
+- [~] 👤 ⚖3 Pruebas en `api.http` (200/201/400/401/403/404/409) — 2027-01-02: pedidos para reservar agregados. La reserva se probó por HTTP con un script (201/400/401/404/409); falta correrlos desde `api.http` y probar el resto
 - [ ] 🤖 ⚖1 Bloques repetidos de `api.http` y mensaje de commit
 
 ## Etapa 3 — Barberos y disponibilidad
@@ -133,6 +133,8 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 | 2026-12-31 | Próximo paso: `appointment.service.ts`. Lucho empieza listando qué revisar, y en qué orden, antes de llamar a `createAppointment`. |
 | 2027-01-01 | Lucho escribió `createAppointment` del service, con guía: 10 minutos de anticipación (400), servicio, barbero `admin` y usuario (404), `end_time` según la duración y horario ocupado (409). También `getUserById` y `getUserByPublicId`. Probado contra la base en transacciones que se deshacen. |
 | 2027-01-01 | Próximo paso: `appointment.controller.ts` y la ruta `POST /api/appointments`, para reservar desde `api.http`. Después, el resto del service. |
+| 2027-01-02 | Reservar un turno funciona de punta a punta: `POST /api/appointments`. Controller de Lucho; ruta, enganche en `app.ts` y pedidos de `api.http` de Claude, a pedido. Probado por HTTP en una base temporal: 201, 400, 401, 404 y 409, y se ignora un `user_id` ajeno en el body. |
+| 2027-01-02 | Próximo paso: ver mis turnos (service, controller y ruta). Después: agenda, cancelar y marcar estados. |
 
 ### Resultados de la prueba del 2026-12-10
 | Request | Esperado | Real |
