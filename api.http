@@ -141,3 +141,33 @@ Authorization: Bearer {{clienteToken}}
 ### 11. Limpiar: dar de baja el servicio de prueba (200)
 DELETE {{baseUrl}}/api/services/{{serviceId}}
 Authorization: Bearer {{authToken}}
+
+### ==============================================
+### MÓDULO 3: TURNOS
+### ==============================================
+# Antes: iniciar sesión como admin (1.3) y como cliente (1.7 la primera vez, después 1.8).
+# barber_id 1 = lucianoooo_dev (admin). El turno es para mañana a las 15, hora argentina.
+
+### 1. Crear un servicio para reservar (201)
+# @name servicioTurno
+POST {{baseUrl}}/api/services
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "name": "Corte {{$timestamp}}",
+  "description": "Corte para probar turnos",
+  "price": 10000,
+  "duration_minutes": 30
+}
+
+### 2. Reservar un turno (201; si ya lo reservaste, 409)
+POST {{baseUrl}}/api/appointments
+Content-Type: application/json
+Authorization: Bearer {{clienteToken}}
+
+{
+  "barber_id": 1,
+  "service_id": {{servicioTurno.response.body.$.id}},
+  "start_time": "{{$localDatetime 'YYYY-MM-DD' 1 d}}T15:00:00-03:00"
+}

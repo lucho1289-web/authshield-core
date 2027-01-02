@@ -1,6 +1,7 @@
 import express from 'express';
 import userRoutes from './routes/user.routes';
 import serviceRoutes from './routes/service.routes';
+import appointmentRoutes from './routes/appointment.routes';
 import {errorMiddleware} from './middlewares/error.middleware';
 import {env} from './config/env';
 const app = express();
@@ -12,6 +13,7 @@ app.use(express.json());
 app.use('/api/users', userRoutes);
 
 app.use('/api/services', serviceRoutes);
+app.use('/api/appointments', appointmentRoutes);
 
 app.use(errorMiddleware)
 
