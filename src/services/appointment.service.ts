@@ -50,4 +50,17 @@ export const createAppointment = async (public_id: string, barber_id: number, se
         }
         throw error;
     }
+
 }
+export const getMyAppointments = async (public_id: string): Promise<Appointment[]> => {
+
+    // paso 1: el const user y su if
+    const user = await userRepository.getUserByPublicId(public_id);
+    if (!user) {
+        throw new AppError('Usuario no encontrado', 404);
+
+    }
+
+    // paso 2: el return await
+    return await appointmentRepository.getAppointmentsByUser(user.intern_id)
+};

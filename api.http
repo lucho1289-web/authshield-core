@@ -171,3 +171,10 @@ Authorization: Bearer {{clienteToken}}
   "service_id": {{servicioTurno.response.body.$.id}},
   "start_time": "{{$localDatetime 'YYYY-MM-DD' 1 d}}T15:00:00-03:00"
 }
+
+### 3. Ver mis turnos (200)
+GET {{baseUrl}}/api/appointments/mine
+Authorization: Bearer {{clienteToken}}
+
+### 4. Ver mis turnos sin iniciar sesión (401)
+GET {{baseUrl}}/api/appointments/mine

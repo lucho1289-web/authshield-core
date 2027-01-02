@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import {
-  createAppointment
+  createAppointment,
+  getMyAppointments
 } from '../services/appointment.service';
 
 
@@ -23,3 +24,16 @@ export const createAppointmentController= async(
 
 
 }
+
+export const getMyAppointmentsController = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+) => {
+    try {
+        const data = await getMyAppointments((req as any).user.public_id);
+        res.status(200).json(data);
+    } catch (error) {
+        next(error);
+    }
+};
