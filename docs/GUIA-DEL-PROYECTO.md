@@ -87,10 +87,12 @@ Reciben `req`/`res`, sacan los datos (`req.body`, `req.params`), llaman al servi
   - `registerUser`: hashea la contraseña con bcrypt (10 rondas), crea el `public_id` (UUID), busca el id del rol `user` y guarda el usuario. **Todo usuario nuevo queda como `user`.**
   - `loginUser`: busca por email, compara la contraseña con el hash y, si coincide, firma un JWT de **2 horas** con `public_id`, `user_name` y `role_id`. Si el email o la clave fallan lanza el mismo mensaje, "Credenciales inválidas", para no revelar cuál de los dos falló.
 - **`service.service.ts`**: reglas de servicios. Al crear, revisa si ya existe ese nombre (activo o inactivo) y lanza error con un mensaje distinto en cada caso. Al pedir, actualizar, dar de baja o reactivar un id inexistente, lanza "Servicio no encontrado".
+- **`appointment.service.ts`**: `createAppointment` revisa las reglas de la reserva (anticipación, servicio activo, barbero `admin`, usuario), calcula `end_time` y responde 409 si el horario está ocupado.
 
 ### `src/repositories/` (capa de datos: solo SQL)
 Cada función hace una consulta parametrizada (`$1`, `$2`) con `pool.query`. Si busca un registro devuelve `rows[0] || null`; si busca varios, `rows`.
 - **`user.repository.ts`**: `createUser` (inserta) y `getUserByEmail`.
+  - Además: `getUserByName`, `getUserById` (por `intern_id`), `getUserByPublicId` (el id que viaja en el token) y `updateUserRoleByEmail`.
 - **`role.repository.ts`**: `getRoleIdByName` (por ejemplo, de `'user'` a `1`); lanza error si el rol no existe.
 - **`service.repository.ts`**: `createService`, `getServices` (activos), `getServiceById` (solo activos), `updateService` (solo activos), `deleteService` (pone `is_active = false`), `reactivateService`, `getInactiveServices`, `searchService` (por nombre exacto, activos o no).
 - **`appointment.repository.ts`**: `createAppointment`, `getAppointmentsByUser` (los de un cliente), `getAppointments` (toda la agenda), `getAppointmentById`, `updateAppointmentStatus`. No controla permisos: eso va en el service.

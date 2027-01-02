@@ -44,7 +44,7 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 - [x] 👤 ⚖4 Tabla `appointments` en `init-db.ts` (con restricción de no superposición por barbero) — 2026-12-26: tabla creada y probada (claves foráneas y `CHECK`); restricción `no_superposicion` por barbero probada
 - [x] 👤 ⚖2 `appointment.schema.ts` — 2026-12-31: `barber_id`, `service_id` y `start_time` (con zona horaria); lo escribió Lucho y Claude completó los `.max` a pedido. Probado el schema con 12 casos
 - [x] 👤 ⚖5 `appointment.repository.ts` — 2026-12-31: `createAppointment`, `getAppointmentsByUser`, `getAppointments`, `getAppointmentById` (Lucho, con guía) y `updateAppointmentStatus` (Claude, a pedido). Probadas contra la base en transacciones que se deshacen
-- [ ] 👤 ⚖8 `appointment.service.ts` (servicio activo, no pasado, sin superposición, permisos por rol)
+- [~] 👤 ⚖8 `appointment.service.ts` (servicio activo, no pasado, sin superposición, permisos por rol) — 2027-01-01: `createAppointment` terminada y probada. Falta ver turnos propios, agenda, cancelar y marcar estados, con permisos por rol
 - [ ] 👤 ⚖3 `appointment.controller.ts`
 - [ ] 👤 ⚖2 `appointment.routes.ts` (cliente: propios; admin/barbero: agenda)
 - [ ] 👤 ⚖3 Pruebas en `api.http` (200/201/400/401/403/404/409)
@@ -131,6 +131,8 @@ Tablero vivo del proyecto. Se actualiza al cerrar cada tarea (tildar, fecha, com
 | 2026-12-31 | Definido para el service de turnos: el token trae `public_id`, así que hay que buscar el `intern_id` en `users`; `end_time` = `start_time` + `duration_minutes` del servicio. |
 | 2026-12-31 | Repository de turnos completo: 5 funciones probadas. Postgres rechaza turnos superpuestos (23P01), barbero inexistente (23503) y estado inválido (23514): el service tiene que traducirlos para que no salgan como 500. |
 | 2026-12-31 | Próximo paso: `appointment.service.ts`. Lucho empieza listando qué revisar, y en qué orden, antes de llamar a `createAppointment`. |
+| 2027-01-01 | Lucho escribió `createAppointment` del service, con guía: 10 minutos de anticipación (400), servicio, barbero `admin` y usuario (404), `end_time` según la duración y horario ocupado (409). También `getUserById` y `getUserByPublicId`. Probado contra la base en transacciones que se deshacen. |
+| 2027-01-01 | Próximo paso: `appointment.controller.ts` y la ruta `POST /api/appointments`, para reservar desde `api.http`. Después, el resto del service. |
 
 ### Resultados de la prueba del 2026-12-10
 | Request | Esperado | Real |
