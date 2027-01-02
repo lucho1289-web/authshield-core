@@ -4,7 +4,7 @@ Referencia para recordar **qué hay en cada carpeta, archivo, tabla y rol**, y p
 
 ## 1. La idea en una frase
 
-Una API REST (un servidor que responde JSON por HTTP) para una barbería: los clientes se registran, inician sesión, ven los servicios y reservan turnos; el administrador gestiona los servicios y la agenda. Hoy funcionan **usuarios/login**, **servicios** y **reservar un turno**. Falta ver, cancelar y marcar turnos.
+Una API REST (un servidor que responde JSON por HTTP) para una barbería: los clientes se registran, inician sesión, ven los servicios y reservan turnos; el administrador gestiona los servicios y la agenda. Hoy funcionan **usuarios/login**, **servicios**, **reservar un turno** y **ver mis turnos**. Falta la agenda, cancelar y marcar turnos.
 
 ## 2. Archivos de la raíz
 
@@ -65,6 +65,7 @@ Cada archivo define un `Router` y asocia **método + ruta → cadena de middlewa
   - `/inactive` va **antes** de `/:id` para que Express no tome la palabra "inactive" como un id.
 - **`appointment.routes.ts`** (montado en `/api/appointments`):
   - `POST /`: reservar un turno; requiere token y valida el cuerpo. No lleva `checkRole` porque reservan los clientes.
+  - `GET /mine`: los turnos del usuario logueado; requiere token.
 
 ### `src/middlewares/` (filtros que corren antes del controller)
 - **`auth.middleware.ts` → `authenticateToken`**: lee el header `Authorization: Bearer <token>`, verifica la firma con `JWT_SECRET` y guarda el contenido del token en `req.user`. Sin header responde 401; token inválido o vencido responde 401.
@@ -83,14 +84,14 @@ Cada archivo define un `Router` y asocia **método + ruta → cadena de middlewa
 Reciben `req`/`res`, sacan los datos (`req.body`, `req.params`), llaman al service y devuelven la respuesta con su código de estado. **No tienen lógica de negocio ni SQL.**
 - **`user.controller.ts`**: `register` (201 si sale bien), `login` (200 con el token; 401 si "Credenciales inválidas"; 500 para el resto) y `getProfile`. Maneja sus errores con `try/catch` propio, a diferencia de los de servicios.
 - **`service.controller.ts`**: un controller por operación (crear, listar, por id, actualizar, dar de baja, reactivar, listar inactivos). Todos usan `try { ... } catch (error) { next(error); }` y convierten `req.params.id` a número.
-- **`appointment.controller.ts`**: `createAppointmentController` toma el `public_id` del token y el resto del cuerpo, convierte `start_time` a `Date` y responde 201 con el turno.
+- **`appointment.controller.ts`**: `createAppointmentController` toma el `public_id` del token y el resto del cuerpo, convierte `start_time` a `Date` y responde 201 con el turno. `getMyAppointmentsController` responde 200 con los turnos del usuario del token.
 
 ### `src/services/` (capa de negocio: las reglas)
 - **`user.service.ts`**:
   - `registerUser`: hashea la contraseña con bcrypt (10 rondas), crea el `public_id` (UUID), busca el id del rol `user` y guarda el usuario. **Todo usuario nuevo queda como `user`.**
   - `loginUser`: busca por email, compara la contraseña con el hash y, si coincide, firma un JWT de **2 horas** con `public_id`, `user_name` y `role_id`. Si el email o la clave fallan lanza el mismo mensaje, "Credenciales inválidas", para no revelar cuál de los dos falló.
 - **`service.service.ts`**: reglas de servicios. Al crear, revisa si ya existe ese nombre (activo o inactivo) y lanza error con un mensaje distinto en cada caso. Al pedir, actualizar, dar de baja o reactivar un id inexistente, lanza "Servicio no encontrado".
-- **`appointment.service.ts`**: `createAppointment` revisa las reglas de la reserva (anticipación, servicio activo, barbero `admin`, usuario), calcula `end_time` y responde 409 si el horario está ocupado.
+- **`appointment.service.ts`**: `createAppointment` revisa las reglas de la reserva (anticipación, servicio activo, barbero `admin`, usuario), calcula `end_time` y responde 409 si el horario está ocupado. `getMyAppointments` busca al usuario por su `public_id` y devuelve solo sus turnos.
 
 ### `src/repositories/` (capa de datos: solo SQL)
 Cada función hace una consulta parametrizada (`$1`, `$2`) con `pool.query`. Si busca un registro devuelve `rows[0] || null`; si busca varios, `rows`.
